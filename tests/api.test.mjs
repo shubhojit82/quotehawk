@@ -84,3 +84,29 @@ test('website drafts become leads and submissions are queued', async () => {
   const recs = (await call('admin/records', { headers: await login(call) })).data;
   assert.deepEqual(recs.map((r) => r.queue).sort(), ['delivery', 'lead']);
 });
+
+test('review needs a finished job, consent and admin approval; referrals are tracked', async () => {
+  const call = app();
+  const q = (await call('quotes', { body: person })).data;
+  const review = { token: q.token, rating: 5, text: 'Great work', consent: true };
+  assert.equal((await call(`quotes/${q.id}/review`, { body: review })).status, 409);
+  const admin = await login(call);
+  await call(`admin/records/${q.id}`, { headers: admin, body: { queue: 'delivery', status: 'paid' } });
+  assert.equal((await call(`quotes/${q.id}/review`, { body: review })).status, 200);
+  assert.deepEqual((await call('reviews')).data, []);
+  await call(`admin/records/${q.id}`, { headers: admin, body: { publishReview: true } });
+  assert.deepEqual((await call('reviews')).data, [{ name: 'Asha', rating: 5, text: 'Great work' }]);
+  const friend = (await call('quotes', { body: { ...person, name: 'Friend', ref: q.id } })).data;
+  const rec = (await call('admin/records', { headers: admin })).data.find((r) => r.id === friend.id);
+  assert.equal(rec.referredBy, q.id);
+});
+
+test('callback requests and maintenance reminders reach the CRM', async () => {
+  const call = app();
+  const cb = (await call('intake', { body: { name: 'Jo', phone: '5551110000', callback: true, items: [{ description: 'Callback request', qty: 1, unit: 0 }] } })).data;
+  const admin = await login(call);
+  assert.equal((await call('admin/records', { headers: admin })).data[0].next.action, 'Call the customer back');
+  assert.equal((await call(`quotes/${cb.id}/remind`, { body: { token: cb.token } })).status, 409);
+  await call(`admin/records/${cb.id}`, { headers: admin, body: { queue: 'delivery', status: 'completed' } });
+  assert.ok((await call(`quotes/${cb.id}/remind`, { body: { token: cb.token } })).data.reminder);
+});

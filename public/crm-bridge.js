@@ -2,7 +2,7 @@
 (() => {
   const send = async (body) => {
     try {
-      const res = await fetch('/api/intake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await fetch('/api/intake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, ref: sessionStorage.getItem('qh-ref') }) });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Server unavailable');
       showToast(body.submit ? 'Request sent to our team.' : 'Saved to our team as a lead.', 'emerald');
     } catch (e) {

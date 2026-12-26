@@ -47,6 +47,8 @@
       <p>${esc(r.job)}</p>
       ${r.quote.items.map((i) => `<div class="line"><span>${esc(i.description)}</span><span>× ${i.qty}</span><span>${money(i.total, r.quote)}</span></div>`).join('')}
       <div class="total"><span>Total</span><span>${money(r.quote.total, r.quote)}</span></div>
+      ${r.referredBy ? `<p class="tag ok">Referred by ${esc(r.referredBy)}</p>` : ''}
+      ${r.review ? `<div class="card"><b>${'★'.repeat(r.review.rating)}${'☆'.repeat(5 - r.review.rating)}</b><p>${esc(r.review.text)}</p>${r.review.consent ? `<button data-act="publish">${r.review.published ? 'Remove from website' : 'Publish on website'}</button>` : '<span class="muted">No permission to publish</span>'}</div>` : ''}
       <label for="stage">Queue and status</label>
       <select id="stage">${Object.entries(STATUSES).map(([k, list]) => `<optgroup label="${NAMES[k]}">${list.map((s) => `<option value="${k}:${s}" ${k === r.queue && s === r.status ? 'selected' : ''}>${NAMES[k]}: ${label(s)}</option>`).join('')}</optgroup>`).join('')}</select>
       ${r.next ? `<label>Next step</label><div class="row"><input class="grow" id="action" value="${esc(r.next.action)}" aria-label="Next action"><input id="due" type="date" value="${esc(r.next.due)}" style="width:170px" aria-label="Due date"><button data-act="next">Save</button></div>
@@ -80,6 +82,7 @@
     if (!act) return;
     const r = records.find((x) => x.id === sel);
     const digits = $('detail').dataset.digits, text = $('msg')?.value || '';
+    if (act === 'publish') return update({ publishReview: !r.review.published });
     if (act === 'next') return update({ next: { action: $('action').value, due: $('due').value } });
     if (act === 'log') return update({ log: { channel: $('channel').value, text: $('note').value } });
     if (act === 'delete') { if (confirm(`Delete ${r.id} for good?`)) guard(async () => { await call(`records/${sel}`, { method: 'DELETE' }); sel = null; await load(); }); return; }

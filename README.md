@@ -19,6 +19,7 @@ Local data is kept in `.data/`. AI is off locally, so keyword matching is used.
 - `ADMIN_PASSWORD` (required, 12+ characters, mark as secret)
 - `NOTIFY_WEBHOOK_URL` (optional, Slack-style webhook for alerts and a daily follow-up digest)
 - `SESSION_SECRET` (optional)
+- `GOOGLE_REVIEW_URL` (optional, your Google Business "ask for reviews" link)
 
 AI drafting uses Netlify AI Gateway automatically and consumes Netlify credits.
 

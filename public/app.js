@@ -3,6 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const form = $('f'), out = $('result'), err = $('err');
   let q;
+  $('job').value = (new URLSearchParams(location.search).get('job') || '').slice(0, 800);
 
   document.querySelectorAll('.sample').forEach((b) => b.addEventListener('click', () => { $('job').value = b.textContent; }));
 
@@ -24,7 +25,7 @@
     if (!$('phone').value.trim() && !$('email').value.trim()) { err.textContent = 'Add a phone number or email.'; return; }
     $('go').disabled = true; $('go').textContent = 'Maya is pricing...';
     try {
-      q = await api('quotes', { body: { name: $('name').value, phone: $('phone').value, email: $('email').value, job: $('job').value, region: $('region').value } });
+      q = await api('quotes', { body: { name: $('name').value, phone: $('phone').value, email: $('email').value, job: $('job').value, region: $('region').value, ref: sessionStorage.getItem('qh-ref') } });
       form.classList.add('hidden');
       show();
     } catch (x) { err.textContent = x.message; }
