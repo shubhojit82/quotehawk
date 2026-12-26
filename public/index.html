@@ -1,0 +1,3599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuoteHawk — Global AI Invoice & Quote Maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. WARM ARCHITECTURAL DAYLIGHT DESIGN TOKENS & BASE RESET
+       ========================================================================= */
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF9F6;
+      --navy: #0F2537;
+      --navy-light: #1A3A54;
+      --terracotta: #D9532F;
+      --terracotta-dark: #B43D1D;
+      --terracotta-soft: #FDF1ED;
+      --emerald: #0F766E;
+      --emerald-bright: #10B981;
+      --emerald-soft: #ECFDF5;
+      --crimson: #DC2626;
+      --crimson-soft: #FEF2F2;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --cobalt: #1D4ED8;
+      --cobalt-soft: #EFF6FF;
+      --slate: #475569;
+      --muted: #94A3B8;
+      --border: #E5E0D8;
+      --border-strong: #D5CEC2;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-card: 0 10px 28px -10px rgba(15, 37, 55, 0.11), 0 2px 6px rgba(15, 37, 55, 0.04);
+      --shadow-hover: 0 18px 38px -12px rgba(15, 37, 55, 0.17);
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+    p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font-family: inherit; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Containers & Grids */
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    .container-narrow { width: 100%; max-width: 880px; margin: 0 auto; padding: 0 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+
+    /* =========================================================================
+       2. BUTTONS, BADGES, CARDS & FORM INPUTS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-sm { min-height: 36px; padding: 0 13px; font-size: 12.5px; border-radius: 10px; }
+    .btn-lg { min-height: 50px; padding: 0 24px; font-size: 15px; border-radius: 14px; }
+    .btn-full { width: 100%; }
+
+    .btn-primary {
+      background: var(--terracotta);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--terracotta-dark), 0 10px 22px rgba(217, 83, 47, 0.25);
+    }
+    .btn-primary:hover { background: #E35D38; }
+    .btn-primary:active { box-shadow: 0 1px 0 var(--terracotta-dark); }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #071420, 0 8px 18px rgba(15, 37, 55, 0.2);
+    }
+    .btn-navy:hover { background: var(--navy-light); }
+    .btn-navy:active { box-shadow: 0 1px 0 #071420; }
+
+    .btn-ceramic {
+      background: var(--surface);
+      color: var(--navy);
+      border-color: var(--border-strong);
+      box-shadow: 0 3px 0 #DDD6C9;
+    }
+    .btn-ceramic:hover { border-color: var(--navy); background: var(--surface-soft); }
+    .btn-ceramic:active { box-shadow: 0 1px 0 #DDD6C9; }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #094E48, 0 8px 18px rgba(15, 118, 110, 0.22);
+    }
+    .btn-emerald:hover { background: #128C82; }
+
+    .btn-crimson {
+      background: var(--crimson);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #991B1B;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-terracotta { background: var(--terracotta-soft); color: var(--terracotta); }
+    .badge-navy { background: #E8EEF4; color: var(--navy); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-crimson { background: var(--crimson-soft); color: var(--crimson); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-cobalt { background: var(--cobalt-soft); color: var(--cobalt); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+    }
+    .card-pad { padding: 20px; }
+    .card-pad-lg { padding: 26px; }
+    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+    .card-hover:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--border-strong); }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate);
+      margin-bottom: 6px;
+    }
+    .input, .textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .textarea:focus {
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 3px rgba(217, 83, 47, 0.14);
+    }
+    .textarea { min-height: 92px; resize: vertical; }
+
+    /* =========================================================================
+       3. STICKY HEADER & NAVIGATION
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-link { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 #071420;
+      flex-shrink: 0;
+    }
+    .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 19px; color: var(--navy); line-height: 1.1; }
+    .brand-sub { font-size: 11.5px; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+
+    .nav-desktop { display: flex; align-items: center; gap: 6px; }
+    .nav-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--slate);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-item:hover { background: rgba(15, 37, 55, 0.06); color: var(--navy); }
+    .nav-item.active { background: var(--surface); color: var(--navy); box-shadow: 0 2px 8px rgba(15, 37, 55, 0.08); }
+    .nav-count {
+      background: var(--terracotta);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .nav-maya-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--terracotta);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .mobile-menu-btn {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 18px 34px rgba(15, 37, 55, 0.14);
+    }
+    .mobile-nav-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--navy);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    /* =========================================================================
+       4. HERO SECTION, 3D PERSPECTIVE STAGE & MARKETING SECTIONS
+       ========================================================================= */
+    .hero-section { padding: 44px 0 54px; }
+    .hero-grid-bg {
+      background-image:
+        radial-gradient(circle at 82% 18%, rgba(217, 83, 47, 0.09), transparent 44%),
+        linear-gradient(to right, rgba(15, 37, 55, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 37, 55, 0.035) 1px, transparent 1px);
+      background-size: auto, 34px 34px, 34px 34px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 36px;
+      align-items: center;
+    }
+    .hero-title {
+      font-size: clamp(34px, 4.4vw, 52px);
+      font-weight: 700;
+      margin: 14px 0 16px;
+      color: var(--navy);
+    }
+    .hero-title span { color: var(--terracotta); }
+    .hero-desc { font-size: clamp(15.5px, 1.4vw, 17.5px); color: var(--slate); max-width: 540px; margin-bottom: 24px; }
+    .hero-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .hero-trust-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; font-weight: 600; color: var(--slate); }
+
+    .stage-wrapper { perspective: 1200px; }
+    .stage-3d {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 26px 54px -18px rgba(15, 37, 55, 0.22), 0 6px 0 #DDD6C9;
+      transition: transform 0.22s ease-out;
+      transform-style: preserve-3d;
+    }
+    .stage-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .stage-tab {
+      flex: 1;
+      min-width: 90px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .stage-tab.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+    .voice-bubble {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      flex-shrink: 0;
+      margin-top: 5px;
+      animation: pulseGlow 1.6s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      60% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+
+    .section { padding: 48px 0; }
+    .section-header { margin-bottom: 24px; }
+    .section-title { font-size: clamp(24px, 3vw, 34px); margin-top: 10px; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    th { background: var(--surface-soft); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    .navy-band {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      box-shadow: 0 22px 44px -16px rgba(15, 37, 55, 0.35);
+    }
+    .navy-band h2 { font-size: clamp(22px, 2.8vw, 30px); margin-bottom: 8px; }
+    .navy-band p { color: #CBD5E1; font-size: 14.5px; max-width: 540px; }
+
+    /* =========================================================================
+       5. STUDIO, CREATE QUOTE & SPAM METER CONTROLS
+       ========================================================================= */
+    .tab-bar {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      background: #EBE7DF;
+      border-radius: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--navy); box-shadow: 0 3px 10px rgba(15, 37, 55, 0.08); }
+
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--slate);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .filter-pill.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+
+    .line-item-row {
+      display: grid;
+      grid-template-columns: 2.2fr 0.7fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .meter-track { width: 100%; height: 8px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* =========================================================================
+       6. FOOTER
+       ========================================================================= */
+    .site-footer {
+      background: var(--navy);
+      color: #E2E8F0;
+      padding: 52px 0 28px;
+      margin-top: 36px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+      gap: 28px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .footer-title { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #FFFFFF; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .footer-link { display: block; font-size: 13.5px; color: #CBD5E1; margin-bottom: 8px; cursor: pointer; }
+    .footer-link:hover { color: #FFFFFF; }
+    .footer-country-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #E2E8F0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .footer-country-btn.active { background: var(--terracotta); border-color: var(--terracotta); color: #FFFFFF; }
+
+    /* =========================================================================
+       7. MAYA 3D STANDING LAUNCHER & DREAMY CONCIERGE SANCTUARY
+       ========================================================================= */
+    .maya-dock {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 48;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .maya-dock > * { pointer-events: auto; }
+
+    .maya-min-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 37, 55, 0.14);
+    }
+
+    .maya-launcher-3d {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      perspective: 900px;
+      text-align: left;
+      transition: transform 0.25s ease;
+    }
+    .maya-speech-pill {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px 18px 4px 18px;
+      padding: 10px 14px;
+      max-width: 235px;
+      box-shadow: 0 12px 28px rgba(15, 37, 55, 0.16), 0 3px 0 #DDD6C9;
+      margin-bottom: 24px;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .maya-launcher-3d:hover .maya-speech-pill {
+      transform: translateY(-4px);
+      border-color: var(--terracotta);
+      box-shadow: 0 16px 34px rgba(217, 83, 47, 0.22), 0 3px 0 var(--terracotta);
+    }
+    .maya-speech-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--navy);
+    }
+    .maya-speech-text { font-size: 12px; color: var(--slate); line-height: 1.35; margin-top: 3px; }
+    .maya-online-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      display: inline-block;
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    .maya-3d-figure-wrap {
+      position: relative;
+      width: 108px;
+      height: 162px;
+      flex-shrink: 0;
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      animation: mayaLevitate 4.2s ease-in-out infinite;
+      filter: drop-shadow(0 16px 22px rgba(15, 37, 55, 0.24));
+    }
+    .maya-launcher-3d:hover .maya-3d-figure-wrap {
+      transform: rotateY(-10deg) rotateX(4deg) translateY(-6px) scale(1.04);
+      filter: drop-shadow(0 20px 28px rgba(217, 83, 47, 0.36));
+    }
+    @keyframes mayaLevitate {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes mayaBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95%, 97% { transform: scaleY(0.08); }
+    }
+    @keyframes mayaWaveHand {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-10deg); }
+    }
+    .maya-eye-blink { transform-origin: center; transform-box: fill-box; animation: mayaBlink 4.6s infinite; }
+    .maya-hand-wave { transform-origin: 68% 72%; transform-box: fill-box; animation: mayaWaveHand 2.8s ease-in-out infinite; }
+
+    .maya-mini-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--terracotta);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--navy);
+      box-shadow: 0 10px 24px rgba(15, 37, 55, 0.2);
+      cursor: pointer;
+    }
+
+    /* Dreamy Full-Screen Concierge Sanctuary Overlay */
+    .maya-sanctuary {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(253, 232, 215, 0.92) 0%, transparent 52%),
+        radial-gradient(circle at 82% 24%, rgba(232, 241, 248, 0.92) 0%, transparent 54%),
+        radial-gradient(circle at 50% 88%, rgba(255, 249, 242, 0.96) 0%, transparent 60%),
+        linear-gradient(135deg, #FFF9F2 0%, #FDE8D7 48%, #E8F1F8 100%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .maya-sanctuary.open { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+    .bokeh-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .bokeh-orb {
+      position: absolute;
+      bottom: -80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 214, 153, 0.72) 0%, rgba(217, 83, 47, 0.14) 55%, transparent 75%);
+      filter: blur(2px);
+      animation: bokehRise linear infinite;
+    }
+    @keyframes bokehRise {
+      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-112vh) translateX(28px) scale(1.15); opacity: 0; }
+    }
+
+    .sanctuary-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px 20px 40px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sanctuary-topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .sanctuary-grid { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 22px; align-items: start; flex: 1; }
+
+    .maya-pedestal-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      border-radius: 26px;
+      padding: 24px 20px 20px;
+      box-shadow: 0 22px 48px -14px rgba(15, 37, 55, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .maya-halo-stage {
+      position: relative;
+      width: 200px;
+      height: 240px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .maya-halo-ripple {
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 212, 165, 0.52) 0%, rgba(217, 83, 47, 0.08) 65%, transparent 75%);
+      animation: haloPulse 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+    .maya-acoustic-ring {
+      position: absolute;
+      width: 185px;
+      height: 185px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(217, 83, 47, 0.55);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .maya-halo-stage.active .maya-acoustic-ring { animation: acousticRipple 1.6s cubic-bezier(0.15, 0.7, 0.35, 1) infinite; }
+    .maya-halo-stage.active .maya-acoustic-ring.r2 { animation-delay: 0.55s; }
+    .maya-halo-stage.listening .maya-acoustic-ring { border-color: rgba(16, 185, 129, 0.75); }
+    @keyframes acousticRipple {
+      0% { transform: scale(0.84); opacity: 0.85; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+    .maya-stage-figure {
+      position: relative;
+      z-index: 2;
+      width: 160px;
+      height: 230px;
+      animation: mayaLevitate 4.4s ease-in-out infinite;
+      filter: drop-shadow(0 20px 24px rgba(15, 37, 55, 0.2));
+    }
+
+    .maya-chat-panel {
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      border-radius: 26px;
+      box-shadow: 0 22px 48px -14px rgba(15, 37, 55, 0.16);
+      overflow: hidden;
+      min-height: 540px;
+    }
+    .maya-chat-header {
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.74);
+      border-bottom: 1px solid rgba(229, 224, 216, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chat-box {
+      background: rgba(250, 249, 246, 0.62);
+      padding: 20px;
+      flex: 1;
+      max-height: 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .chat-row { display: flex; align-items: flex-end; gap: 10px; max-width: 88%; }
+    .chat-row.bot { align-self: flex-start; }
+    .chat-row.user { align-self: flex-end; flex-direction: row-reverse; }
+    .chat-avatar-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--terracotta);
+      background: var(--terracotta-soft);
+      flex-shrink: 0;
+    }
+    .chat-msg {
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      box-shadow: 0 3px 10px rgba(15, 37, 55, 0.05);
+    }
+    .chat-msg.bot { background: rgba(255, 255, 255, 0.96); border: 1px solid var(--border); border-bottom-left-radius: 4px; color: var(--navy); }
+    .chat-msg.user { background: var(--navy); color: #FFFFFF; border-bottom-right-radius: 4px; }
+    .quick-chips-bar {
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.9);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .quick-chip {
+      padding: 7px 13px;
+      min-height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .quick-chip:hover { border-color: var(--terracotta); color: var(--terracotta); background: var(--terracotta-soft); }
+    .maya-composer {
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .maya-mobile-bar { display: none; }
+
+    /* Signature Canvas */
+    .sig-canvas {
+      width: 100%;
+      height: 160px;
+      background: #FFFFFF;
+      border: 2px dashed var(--border-strong);
+      border-radius: 14px;
+      cursor: crosshair;
+      touch-action: none;
+      display: block;
+    }
+
+    /* Modals, Drawers & Toasts */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 37, 55, 0.56);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 37, 55, 0.52);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer-panel {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(15, 37, 55, 0.22);
+    }
+    .drawer-header {
+      padding: 18px 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drawer-body { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .drawer-footer { padding: 14px 20px; background: var(--bg); border-top: 1px solid var(--border); display: flex; gap: 10px; }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 92%;
+      max-width: 390px;
+      pointer-events: none;
+    }
+    .toast-item {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 26px rgba(15, 37, 55, 0.28);
+      border-left: 4px solid var(--terracotta);
+    }
+    .toast-item.emerald { border-left-color: var(--emerald-bright); }
+    .toast-item.crimson { border-left-color: var(--crimson); }
+
+    /* =========================================================================
+       8. RESPONSIVE TABLET (<= 1024px) & MOBILE (<= 767px)
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .nav-desktop { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .sanctuary-grid { grid-template-columns: 300px minmax(0, 1fr); }
+      .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 767px) {
+      .container, .container-narrow { padding: 0 14px; }
+      .hide-xs { display: none !important; }
+      .grid-2, .grid-3, .grid-4, .footer-grid { grid-template-columns: 1fr; }
+      .line-item-row { grid-template-columns: 1fr 1fr; }
+      .line-item-row > :first-child { grid-column: 1 / -1; }
+      .navy-band { padding: 26px 18px; }
+      .card-pad, .card-pad-lg { padding: 16px; }
+      .hero-section { padding: 28px 0 36px; }
+      .section { padding: 36px 0; }
+
+      .sanctuary-inner { padding: 14px 12px 28px; }
+      .sanctuary-grid { grid-template-columns: 1fr; gap: 12px; }
+      .maya-desktop-sidebar { display: none; }
+      .maya-mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.95);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card);
+      }
+      .maya-chat-panel { min-height: 440px; }
+      .chat-box { max-height: 340px; padding: 14px; }
+      .chat-row { max-width: 94%; }
+
+      .maya-dock { bottom: 12px; right: 12px; }
+      .maya-min-btn { display: inline-flex; }
+      .maya-speech-pill { max-width: 175px; padding: 8px 10px; margin-bottom: 14px; }
+      .maya-speech-text { font-size: 11px; }
+      .maya-3d-figure-wrap { width: 82px; height: 126px; }
+    }
+
+    @media print {
+      .no-print, .site-header, .site-footer, .maya-dock, .maya-sanctuary, .toast-stack { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       PERSISTENT STICKY HEADER
+       ========================================================================= -->
+  <header id="site-header" class="site-header no-print">
+    <div class="container header-inner">
+      <a class="brand-link" href="#home" onclick="navigateTo('home'); return false;">
+        <div class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-name">QuoteHawk</div>
+          <div class="brand-sub" id="hdr-tagline">Voice-to-Quote for Solo Trades</div>
+        </div>
+      </a>
+
+      <nav class="nav-desktop">
+        <a id="nav-home" class="nav-item" href="#home" onclick="navigateTo('home'); return false;">Overview</a>
+        <a id="nav-studio" class="nav-item" href="#studio" onclick="navigateTo('studio'); return false;">
+          <span>Quote Studio</span>
+          <span id="nav-studio-count" class="nav-count">3</span>
+        </a>
+        <a id="nav-create" class="nav-item" href="#create" onclick="startNewQuote(); return false;">Create Quote</a>
+        <a id="nav-maya" class="nav-item" href="#maya" onclick="openMayaSanctuary(); return false;">
+          <img id="nav-maya-img" class="nav-maya-avatar" alt="Maya" />
+          <span>Ask Maya</span>
+        </a>
+        <a id="nav-compare" class="nav-item" href="#compare" onclick="scrollToCompare(); return false;">Compare</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-ceramic btn-sm hide-xs" onclick="openAlertsDrawer()" title="Contractor Email Alerts">
+          <span>Alerts</span>
+          <span id="hdr-alerts-count" class="badge badge-cobalt" style="padding:1px 7px;">2</span>
+        </button>
+        <button class="btn btn-ceramic btn-sm hide-xs" onclick="openBusinessDrawer()" title="My Business & Integrations">
+          <span>My Business</span>
+        </button>
+        <button class="btn btn-ceramic btn-sm" onclick="openCountryModal()" title="Switch Country & Language">
+          <span id="hdr-flag">🇺🇸</span>
+          <span id="hdr-country" class="mono">US · USD</span>
+        </button>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer hidden">
+      <a class="mobile-nav-link" href="#home" onclick="navigateTo('home'); closeMobileMenu(); return false;"><span>Overview</span><span>→</span></a>
+      <a class="mobile-nav-link" href="#studio" onclick="navigateTo('studio'); closeMobileMenu(); return false;"><span>Quote Studio</span><span id="mob-studio-count" class="badge badge-navy">3</span></a>
+      <a class="mobile-nav-link" href="#create" onclick="startNewQuote(); closeMobileMenu(); return false;"><span>Create Quote</span><span>+</span></a>
+      <a class="mobile-nav-link" href="#maya" onclick="openMayaSanctuary(); closeMobileMenu(); return false;">
+        <span style="display:flex;align-items:center;gap:8px;"><img id="mob-maya-img" class="nav-maya-avatar" alt="Maya" /> Ask Maya (Voice &amp; Chat)</span>
+        <span class="badge badge-emerald">ONLINE</span>
+      </a>
+      <a class="mobile-nav-link" href="#compare" onclick="scrollToCompare(); closeMobileMenu(); return false;"><span>Compare</span><span>→</span></a>
+      <button class="mobile-nav-link" onclick="openAlertsDrawer(); closeMobileMenu();">
+        <span>Contractor Alerts</span><span id="mob-alerts-count" class="badge badge-cobalt">2</span>
+      </button>
+      <button class="mobile-nav-link" onclick="openBusinessDrawer(); closeMobileMenu();">
+        <span>My Business &amp; Integrations</span><span>⚙</span>
+      </button>
+      <button class="mobile-nav-link" onclick="openCountryModal(); closeMobileMenu();">
+        <span>Country &amp; Language</span><span id="mob-country-label" class="mono">🇺🇸 US</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       DYNAMIC MULTI-PAGE APPLICATION CONTAINER
+       ========================================================================= -->
+  <main id="app-root"></main>
+
+  <!-- =========================================================================
+       PERSISTENT 4-COLUMN DEEP BLUEPRINT NAVY FOOTER
+       ========================================================================= -->
+  <footer id="site-footer" class="site-footer no-print">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <div class="brand-mark" style="background:var(--terracotta);box-shadow:none;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <span style="font-family:var(--font-display);font-weight:700;font-size:20px;color:#FFFFFF;">QuoteHawk</span>
+          </div>
+          <p style="font-size:13.5px;line-height:1.6;color:#94A3B8;">
+            Built for solo electricians, plumbers, painters, and HVAC technicians. Turn a 15-second voice note into a signed quote and invoice in under 60 seconds.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-title">Workspace</div>
+          <a class="footer-link" onclick="navigateTo('home')">Overview</a>
+          <a class="footer-link" onclick="navigateTo('studio')">Quote Studio</a>
+          <a class="footer-link" onclick="startNewQuote()">Create Quote</a>
+          <a class="footer-link" onclick="openMayaSanctuary()">Ask Maya (Concierge)</a>
+        </div>
+
+        <div>
+          <div class="footer-title">Pro Systems</div>
+          <a class="footer-link" onclick="state.studioTab='orders'; navigateTo('studio');">Orders &amp; Spam Shield</a>
+          <a class="footer-link" onclick="openAlertsDrawer()">Contractor Email Alerts</a>
+          <a class="footer-link" onclick="openBusinessDrawer()">My Business Branding</a>
+          <a class="footer-link" onclick="openAppsScriptModal()">Google Sheets Webhook</a>
+        </div>
+
+        <div>
+          <div class="footer-title">Quick-Switch Region</div>
+          <div id="footer-countries" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:22px;font-size:12.5px;color:#94A3B8;">
+        <div>© 2026 QuoteHawk Field Systems. Deterministic JS Math · Zero Login Walls.</div>
+        <div class="mono">Warm Architectural Daylight Edition</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       FLOATING 3D STANDING MAYA LAUNCHER (BOTTOM-RIGHT)
+       ========================================================================= -->
+  <div id="maya-dock" class="maya-dock no-print">
+    <button id="maya-min-btn" class="maya-min-btn" onclick="toggleMayaMinimized()" title="Minimize Maya">−</button>
+    <div id="maya-launcher-expanded">
+      <button class="maya-launcher-3d" onclick="openMayaSanctuary()" aria-label="Chat with Maya">
+        <div class="maya-speech-pill">
+          <div class="maya-speech-head">
+            <span class="maya-online-dot"></span>
+            <span>Maya ✨</span>
+          </div>
+          <div id="launcher-maya-tag" class="maya-speech-text">Hi! I'm Maya ✨ Need a fast quote? Click to talk or chat!</div>
+        </div>
+        <div id="floating-maya-3d" class="maya-3d-figure-wrap"></div>
+      </button>
+    </div>
+    <button id="maya-launcher-mini" class="maya-mini-pill hidden" onclick="toggleMayaMinimized()">
+      <span class="maya-online-dot"></span>
+      <span>Maya ✨</span>
+    </button>
+  </div>
+
+  <!-- =========================================================================
+       DREAMY FULL-SCREEN MAYA CONCIERGE SANCTUARY OVERLAY
+       ========================================================================= -->
+  <div id="maya-sanctuary" class="maya-sanctuary no-print" aria-hidden="true">
+    <div class="bokeh-layer">
+      <div class="bokeh-orb" style="left:8%;width:72px;height:72px;animation-duration:13s;animation-delay:0s;"></div>
+      <div class="bokeh-orb" style="left:24%;width:46px;height:46px;animation-duration:11s;animation-delay:2.5s;"></div>
+      <div class="bokeh-orb" style="left:45%;width:92px;height:92px;animation-duration:16s;animation-delay:1.2s;"></div>
+      <div class="bokeh-orb" style="left:68%;width:58px;height:58px;animation-duration:12s;animation-delay:3.8s;"></div>
+      <div class="bokeh-orb" style="left:86%;width:80px;height:80px;animation-duration:15s;animation-delay:0.8s;"></div>
+    </div>
+    <div id="maya-sanctuary-body" class="sanctuary-inner"></div>
+  </div>
+
+  <!-- =========================================================================
+       MODALS & SLIDE-OVER DRAWERS
+       ========================================================================= -->
+  <div id="country-modal" class="backdrop hidden no-print" onclick="if(event.target===this) closeCountryModal()">
+    <div class="card card-pad" style="width:100%;max-width:520px;max-height:85vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div>
+          <h3 style="font-size:20px;">Global Country &amp; Language</h3>
+          <p style="font-size:13px;color:var(--slate);">Instantly updates UI labels, currency, tax rate, Maya's greeting &amp; reminders.</p>
+        </div>
+        <button class="btn btn-ceramic btn-sm" onclick="closeCountryModal()">✕</button>
+      </div>
+      <div id="country-modal-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <div id="alerts-drawer" class="drawer-backdrop hidden no-print" onclick="if(event.target===this) closeAlertsDrawer()">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3 style="font-size:18px;">Contractor Email Alerts</h3>
+          <p style="font-size:12px;color:var(--slate);">Auto-sent for REAL JOBS only (Spam suppressed)</p>
+        </div>
+        <button class="btn btn-ceramic btn-sm" onclick="closeAlertsDrawer()">✕</button>
+      </div>
+      <div id="alerts-drawer-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <div id="business-drawer" class="drawer-backdrop hidden no-print" onclick="if(event.target===this) closeBusinessDrawer()">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3 style="font-size:18px;">My Business &amp; Integrations</h3>
+          <p style="font-size:12px;color:var(--slate);">Branding, Email Alerts &amp; Google Sheets Webhook</p>
+        </div>
+        <button class="btn btn-ceramic btn-sm" onclick="closeBusinessDrawer()">✕</button>
+      </div>
+      <div id="business-drawer-body" class="drawer-body"></div>
+      <div class="drawer-footer">
+        <button class="btn btn-ceramic btn-full" onclick="closeBusinessDrawer()">Cancel</button>
+        <button class="btn btn-primary btn-full" onclick="saveBusinessProfile()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="apps-script-modal" class="backdrop hidden no-print" onclick="if(event.target===this) closeAppsScriptModal()">
+    <div class="card card-pad" style="width:100%;max-width:680px;max-height:86vh;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h3 style="font-size:19px;">Google Sheets + Gmail Apps Script</h3>
+          <p style="font-size:12.5px;color:var(--slate);">Paste in Google Sheets → Extensions → Apps Script → Deploy as Web App (Anyone).</p>
+        </div>
+        <button class="btn btn-ceramic btn-sm" onclick="closeAppsScriptModal()">✕</button>
+      </div>
+      <pre id="apps-script-pre" class="mono" style="margin:0;background:var(--navy);color:#E2E8F0;padding:16px;border-radius:12px;font-size:12px;overflow:auto;flex:1;line-height:1.55;"></pre>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-ceramic" onclick="closeAppsScriptModal()">Close</button>
+        <button class="btn btn-primary" onclick="copyAppsScript()">Copy Apps Script Code</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack no-print"></div>
+
+  <script>
+    /* =========================================================================
+       1. MAYA AVATAR & FULL-BODY 3D STANDING SVG CHARACTER
+       ========================================================================= */
+    const MAYA_FALLBACK_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+        <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDF1ED"/><stop offset="100%" stop-color="#E9EFF4"/></linearGradient></defs>
+        <rect width="200" height="200" fill="url(#bg)"/>
+        <circle cx="100" cy="80" r="40" fill="#2A1F1D"/>
+        <path d="M40 200c6-42 32-62 60-62s54 20 60 62" fill="#0F2537"/>
+        <path d="M78 138l22 18 22-18" fill="#D9532F"/>
+        <circle cx="100" cy="84" r="32" fill="#F2C6A0"/>
+        <path d="M68 78c4-22 24-30 48-26 12 2 18 12 18 26-10-12-26-14-42-10-10 3-18 6-24 10z" fill="#2A1F1D"/>
+        <circle cx="88" cy="84" r="3.2" fill="#0F2537"/><circle cx="112" cy="84" r="3.2" fill="#0F2537"/>
+        <path d="M88 98c6 7 18 7 24 0" fill="none" stroke="#9A4A36" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`
+    );
+
+    const DEMO_BEFORE_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+        <rect width="320" height="200" fill="#E9EFF4"/>
+        <rect x="24" y="24" width="272" height="152" rx="14" fill="#0F2537"/>
+        <circle cx="96" cy="96" r="34" fill="#D9532F" opacity="0.88"/>
+        <rect x="148" y="66" width="118" height="16" rx="8" fill="#FFFFFF" opacity="0.9"/>
+        <rect x="148" y="94" width="90" height="12" rx="6" fill="#94A3B8"/>
+        <text x="160" y="154" text-anchor="middle" fill="#CBD5E1" font-family="sans-serif" font-size="13" font-weight="700">JOB-SITE INSPECTION PHOTO</text>
+      </svg>`
+    );
+
+    function applyMayaAvatar(imgEl) {
+      if (!imgEl) return;
+      imgEl.src = MAYA_FALLBACK_SVG;
+    }
+
+    function getStandingMayaSvg(uid = 'm1') {
+      return `
+      <svg viewBox="0 0 180 265" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maya 3D Standing Concierge">
+        <defs>
+          <radialGradient id="${uid}-skin" cx="42%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#FFE0C2"/>
+            <stop offset="65%" stop-color="#F1BC93"/>
+            <stop offset="100%" stop-color="#D79468"/>
+          </radialGradient>
+          <linearGradient id="${uid}-hair" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4A2E26"/>
+            <stop offset="50%" stop-color="#2B1915"/>
+            <stop offset="100%" stop-color="#1A0E0C"/>
+          </linearGradient>
+          <linearGradient id="${uid}-blazer" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1E4363"/>
+            <stop offset="55%" stop-color="#0F2537"/>
+            <stop offset="100%" stop-color="#081521"/>
+          </linearGradient>
+          <linearGradient id="${uid}-terracotta" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#EE6D4A"/>
+            <stop offset="100%" stop-color="#B83E1E"/>
+          </linearGradient>
+          <linearGradient id="${uid}-blouse" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FFFDF9"/>
+            <stop offset="100%" stop-color="#EFE7DC"/>
+          </linearGradient>
+          <linearGradient id="${uid}-tablet" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38BDF8"/>
+            <stop offset="50%" stop-color="#0EA5E9"/>
+            <stop offset="100%" stop-color="#10B981"/>
+          </linearGradient>
+          <radialGradient id="${uid}-disc" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+            <stop offset="65%" stop-color="#E8F1F8" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#D9532F" stop-opacity="0.28"/>
+          </radialGradient>
+          <filter id="${uid}-glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <ellipse cx="90" cy="245" rx="58" ry="13" fill="rgba(15,37,55,0.16)"/>
+        <ellipse cx="90" cy="240" rx="56" ry="12" fill="url(#${uid}-disc)" stroke="rgba(255,255,255,0.9)" stroke-width="1.8"/>
+        <ellipse cx="90" cy="240" rx="38" ry="7" fill="none" stroke="rgba(217,83,47,0.35)" stroke-width="1.2"/>
+
+        <ellipse cx="75" cy="238" rx="10" ry="4.8" fill="#1A1F2C"/>
+        <ellipse cx="105" cy="238" rx="10" ry="4.8" fill="#1A1F2C"/>
+
+        <path d="M68 158 L87 158 L84 235 L69 235 Z" fill="#132D42"/>
+        <path d="M93 158 L112 158 L111 235 L96 235 Z" fill="#0F2537"/>
+        <path d="M71 162 L75 232" stroke="rgba(255,255,255,0.14)" stroke-width="2" stroke-linecap="round"/>
+
+        <g class="maya-hand-wave">
+          <path d="M120 100 C138 98 148 84 152 68" fill="none" stroke="url(#${uid}-blazer)" stroke-width="14" stroke-linecap="round"/>
+          <circle cx="153" cy="64" r="8.5" fill="url(#${uid}-skin)"/>
+          <path d="M150 56 L151 49 M154 55 L156 48 M158 58 L161 52" stroke="#E5A87D" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+
+        <path d="M60 94 C60 83 74 79 90 79 C106 79 120 83 120 94 L117 162 L63 162 Z" fill="url(#${uid}-blazer)"/>
+        <path d="M63 96 C66 85 76 82 90 82" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M77 80 L90 124 L103 80 Z" fill="url(#${uid}-blouse)"/>
+        <path d="M75 80 L89 122 L80 120 L69 92 Z" fill="url(#${uid}-terracotta)"/>
+        <path d="M105 80 L91 122 L100 120 L111 92 Z" fill="url(#${uid}-terracotta)"/>
+        <rect x="64" y="138" width="52" height="5" rx="2.5" fill="url(#${uid}-terracotta)"/>
+        <circle cx="90" cy="140.5" r="3" fill="#FFFDF9"/>
+
+        <path d="M62 98 C48 112 48 128 60 134" fill="none" stroke="url(#${uid}-blazer)" stroke-width="14" stroke-linecap="round"/>
+        <g transform="rotate(-10 56 126)">
+          <rect x="36" y="108" width="34" height="44" rx="5" fill="#0F2537" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+          <rect x="39" y="112" width="28" height="36" rx="3" fill="url(#${uid}-tablet)" filter="url(#${uid}-glow)"/>
+          <path d="M43 122 H63 M43 128 H59 M43 134 H55" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+        </g>
+        <circle cx="62" cy="134" r="7" fill="url(#${uid}-skin)"/>
+
+        <rect x="82" y="67" width="16" height="16" rx="6" fill="#E3A57C"/>
+        <path d="M58 50 C56 22 72 12 90 12 C108 12 124 22 122 50 C123 68 116 80 109 84 L71 84 C64 80 57 68 58 50 Z" fill="url(#${uid}-hair)"/>
+        <ellipse cx="90" cy="48" rx="24" ry="27" fill="url(#${uid}-skin)"/>
+        <path d="M65 44 C68 22 86 16 106 24 C113 28 116 36 115 44 C105 32 88 28 74 36 Z" fill="url(#${uid}-hair)"/>
+        <ellipse cx="75" cy="54" rx="4.5" ry="2.6" fill="#E67A6B" opacity="0.35"/>
+        <ellipse cx="105" cy="54" rx="4.5" ry="2.6" fill="#E67A6B" opacity="0.35"/>
+        <g class="maya-eye-blink">
+          <ellipse cx="80" cy="46" rx="3.1" ry="3.5" fill="#0F2537"/>
+          <circle cx="81.2" cy="44.8" r="1.1" fill="#FFFFFF"/>
+          <ellipse cx="100" cy="46" rx="3.1" ry="3.5" fill="#0F2537"/>
+          <circle cx="101.2" cy="44.8" r="1.1" fill="#FFFFFF"/>
+        </g>
+        <path d="M75 39 Q80 36.5 85 39" fill="none" stroke="#3B231C" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M95 39 Q100 36.5 105 39" fill="none" stroke="#3B231C" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M81 56 Q90 65 99 56" fill="#FFFFFF" stroke="#B65542" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    /* =========================================================================
+       2. GLOBAL COUNTRIES, I18N, PRESETS & DEFAULT DATA
+       ========================================================================= */
+    const COUNTRIES = {
+      US: { code: 'US', flag: '🇺🇸', name: 'United States', currency: 'USD', symbol: '$', taxLabel: 'Sales Tax', taxRate: 8.25, rateScale: 1, locale: 'en-US', langs: [{ code: 'en', label: 'English', bcp47: 'en-US' }] },
+      IN: { code: 'IN', flag: '🇮🇳', name: 'India', currency: 'INR', symbol: '₹', taxLabel: 'GST', taxRate: 18, rateScale: 83, locale: 'en-IN', langs: [{ code: 'en', label: 'English', bcp47: 'en-IN' }, { code: 'hi', label: 'हिन्दी', bcp47: 'hi-IN' }] },
+      GB: { code: 'GB', flag: '🇬🇧', name: 'United Kingdom', currency: 'GBP', symbol: '£', taxLabel: 'VAT', taxRate: 20, rateScale: 0.79, locale: 'en-GB', langs: [{ code: 'en', label: 'English', bcp47: 'en-GB' }] },
+      CA: { code: 'CA', flag: '🇨🇦', name: 'Canada', currency: 'CAD', symbol: 'C$', taxLabel: 'HST', taxRate: 13, rateScale: 1.36, locale: 'en-CA', langs: [{ code: 'en', label: 'English', bcp47: 'en-CA' }, { code: 'fr', label: 'Français', bcp47: 'fr-CA' }] },
+      DE: { code: 'DE', flag: '🇩🇪', name: 'Germany', currency: 'EUR', symbol: '€', taxLabel: 'MwSt', taxRate: 19, rateScale: 0.92, locale: 'de-DE', langs: [{ code: 'de', label: 'Deutsch', bcp47: 'de-DE' }] },
+      ES: { code: 'ES', flag: '🇪🇸', name: 'Spain', currency: 'EUR', symbol: '€', taxLabel: 'IVA', taxRate: 21, rateScale: 0.92, locale: 'es-ES', langs: [{ code: 'es', label: 'Español', bcp47: 'es-ES' }] },
+      AU: { code: 'AU', flag: '🇦🇺', name: 'Australia', currency: 'AUD', symbol: 'A$', taxLabel: 'GST', taxRate: 10, rateScale: 1.52, locale: 'en-AU', langs: [{ code: 'en', label: 'English', bcp47: 'en-AU' }] }
+    };
+
+    const I18N = {
+      en: {
+        tagline: 'Voice-to-Quote for Solo Trades',
+        heroBadge: '60-Second Field Quoting + Maya Concierge',
+        heroTitle1: 'Turn voice notes into ',
+        heroTitle2: 'signed quotes & paid invoices.',
+        heroDesc: 'Built for solo electricians, plumbers, painters, and HVAC technicians. Speak the job, let Maya qualify leads and block spam bots, and get paid faster.',
+        ctaPrimary: 'Create Quote',
+        ctaStudio: 'Open Quote Studio',
+        ctaMaya: 'Chat with Maya',
+        newQuote: '+ New Quote',
+        pending: 'Pending Quotes',
+        overdue: 'Overdue Balance',
+        paid: 'Paid Revenue',
+        mayaTag: "Hi! I'm Maya ✨ Need a fast quote? Click to talk or chat!",
+        reminderTpl: (q, amt, url) => `Hi ${q.customer_name}, friendly reminder regarding ${q.doc_type} ${q.quote_id} (${q.job_title}) for ${amt}, due ${q.due_date}. View & approve here: ${url}`
+      },
+      hi: {
+        tagline: 'सोलो कॉन्ट्रैक्टर्स के लिए वॉइस कोट',
+        heroBadge: '60-सेकंड कोट मेकर + माया कंसीयज',
+        heroTitle1: 'वॉइस नोट से ',
+        heroTitle2: 'तुरंत कोट और इनवॉइस बनाएं।',
+        heroDesc: 'इलेक्ट्रीशियन, प्लंबर, पेंटर और AC टेक्नीशियन के लिए। बोलकर कोट बनाएं, स्पैम बॉट्स रोकें और समय पर भुगतान पाएं।',
+        ctaPrimary: 'नया कोट बनाएं',
+        ctaStudio: 'कोट स्टूडियो',
+        ctaMaya: 'माया से बात करें',
+        newQuote: '+ नया कोट',
+        pending: 'पेंडिंग कोट्स',
+        overdue: 'बकाया राशि',
+        paid: 'प्राप्त भुगतान',
+        mayaTag: 'नमस्ते! मैं माया हूँ ✨ तुरंत कोट के लिए यहाँ क्लिक करें!',
+        reminderTpl: (q, amt, url) => `नमस्ते ${q.customer_name}, ${q.quote_id} (${q.job_title}) की राशि ${amt} देय है। कृपया यहाँ देखें: ${url}`
+      },
+      fr: {
+        tagline: 'Devis vocal pour artisans',
+        heroBadge: 'Devis en 60s + Concierge Maya',
+        heroTitle1: 'Transformez votre voix en ',
+        heroTitle2: 'devis signés et payés.',
+        heroDesc: 'Conçu pour les électriciens, plombiers et techniciens CVC. Créez des devis instantanés, bloquez les bots et encaissez plus vite.',
+        ctaPrimary: 'Créer un devis',
+        ctaStudio: 'Studio Devis',
+        ctaMaya: 'Parler à Maya',
+        newQuote: '+ Nouveau Devis',
+        pending: 'Devis en cours',
+        overdue: 'Solde en retard',
+        paid: 'Revenus payés',
+        mayaTag: 'Bonjour! Je suis Maya ✨ Cliquez pour un devis rapide!',
+        reminderTpl: (q, amt, url) => `Bonjour ${q.customer_name}, petit rappel pour le devis ${q.quote_id} (${amt}). Consultez ici : ${url}`
+      },
+      de: {
+        tagline: 'Sprach-Angebote für Handwerker',
+        heroBadge: '60-Sekunden-Angebot + Maya',
+        heroTitle1: 'Aus Sprachnotizen werden ',
+        heroTitle2: 'unterschriebene Angebote.',
+        heroDesc: 'Für Elektriker, Klempner, Maler und Klimatechniker. Angebote per Sprache erstellen, Spam-Bots blockieren und schneller bezahlt werden.',
+        ctaPrimary: 'Angebot erstellen',
+        ctaStudio: 'Angebots-Studio',
+        ctaMaya: 'Mit Maya sprechen',
+        newQuote: '+ Neues Angebot',
+        pending: 'Offene Angebote',
+        overdue: 'Überfällig',
+        paid: 'Bezahlt',
+        mayaTag: 'Hallo! Ich bin Maya ✨ Klicken für ein schnelles Angebot!',
+        reminderTpl: (q, amt, url) => `Hallo ${q.customer_name}, freundliche Erinnerung zu ${q.quote_id} über ${amt}. Link: ${url}`
+      },
+      es: {
+        tagline: 'Presupuestos por voz para técnicos',
+        heroBadge: 'Presupuestos en 60s + Maya',
+        heroTitle1: 'Convierte notas de voz en ',
+        heroTitle2: 'presupuestos firmados.',
+        heroDesc: 'Para electricistas, fontaneros, pintores y técnicos de clima. Crea presupuestos rápidos, filtra bots de spam y cobra antes.',
+        ctaPrimary: 'Crear Presupuesto',
+        ctaStudio: 'Estudio',
+        ctaMaya: 'Hablar con Maya',
+        newQuote: '+ Nuevo',
+        pending: 'Pendientes',
+        overdue: 'Vencido',
+        paid: 'Cobrado',
+        mayaTag: '¡Hola! Soy Maya ✨ ¡Haz clic para un presupuesto rápido!',
+        reminderTpl: (q, amt, url) => `Hola ${q.customer_name}, recordatorio amable sobre ${q.quote_id} por ${amt}. Ver aquí: ${url}`
+      }
+    };
+
+    const HERO_SIM_PRESETS = {
+      hvac: {
+        label: 'HVAC',
+        customer: 'David Chen',
+        title: 'AC Gas Refill & Evaporator Coil Clean',
+        voice: '"AC upstairs blowing warm air for David Chen — R-410A refrigerant top-up, evaporator coil chemical wash, and thermostat check."',
+        items: [
+          { description: 'R-410A Refrigerant Top-Up (2 lbs)', quantity: 1, unit_price: 165, material_cost: 55 },
+          { description: 'Evaporator Coil Deep Chemical Wash', quantity: 1, unit_price: 120, material_cost: 18 },
+          { description: 'System Pressure & Thermostat Calibration', quantity: 1, unit_price: 65, material_cost: 0 }
+        ]
+      },
+      plumbing: {
+        label: 'Plumbing',
+        customer: 'Sarah Jenkins',
+        title: 'Kitchen Sink Drain & Brass Valve Swap',
+        voice: '"Kitchen sink leak for Sarah Jenkins — replace corroded brass shutoff valve, swap P-trap assembly, and pressure test."',
+        items: [
+          { description: 'Quarter-Turn Brass Shutoff Valve Replacement', quantity: 1, unit_price: 115, material_cost: 28 },
+          { description: 'Heavy-Duty P-Trap & Gasket Assembly', quantity: 1, unit_price: 85, material_cost: 22 },
+          { description: 'Leak & Pressure Test Labor (1 hr)', quantity: 1, unit_price: 95, material_cost: 0 }
+        ]
+      },
+      electrical: {
+        label: 'Electrical',
+        customer: 'Marcus Rivera',
+        title: '200A Panel Inspection & AFCI Breakers',
+        voice: '"200A panel check for Marcus Rivera — replace two tripping 20A AFCI breakers and tighten main neutral bus lugs."',
+        items: [
+          { description: '20A Dual-Function AFCI/GFCI Breakers', quantity: 2, unit_price: 95, material_cost: 52 },
+          { description: '200A Panel Thermal & Load Inspection', quantity: 1, unit_price: 145, material_cost: 0 }
+        ]
+      }
+    };
+
+    const PRICEBOOK_ITEMS = [
+      { label: 'Diagnostic Call-Out', description: 'On-Site Diagnostic & Inspection Fee', quantity: 1, unit_price: 85, material_cost: 0 },
+      { label: 'Hourly Labor', description: 'Licensed Trade Labor (Per Hour)', quantity: 1, unit_price: 95, material_cost: 0 },
+      { label: 'Emergency Weekend', description: 'After-Hours / Weekend Priority Dispatch', quantity: 1, unit_price: 140, material_cost: 0 },
+      { label: 'Parts & Materials', description: 'Replacement Parts & Shop Consumables', quantity: 1, unit_price: 65, material_cost: 35 }
+    ];
+
+    const DEFAULT_PROFILE = {
+      companyName: 'Apex Field Services LLC',
+      licenseNo: 'LIC #NJ-482910',
+      phone: '(555) 390-4418',
+      paymentHandle: 'zelle:pay@apexfield.com',
+      notificationEmail: 'contractor@apexfield.com',
+      webhookUrl: '',
+      defaultDepositPct: 30,
+      logoDataUrl: ''
+    };
+
+    /* =========================================================================
+       3. STATE MANAGEMENT & PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = 'quotehawk_v5_state';
+    const state = {
+      page: 'home',
+      countryCode: 'US',
+      langCode: 'en',
+      heroTrade: 'hvac',
+      studioTab: 'quotes',
+      quoteFilter: 'all',
+      orderFilter: 'real',
+      activeQuoteId: null,
+      clientPreviewMode: false,
+      statelessPortal: false,
+      statelessQuote: null,
+      profile: { ...DEFAULT_PROFILE },
+      quotes: [],
+      orders: [],
+      alerts: [],
+      draft: null,
+      isListening: false,
+      recognition: null,
+      // Maya Concierge Sanctuary
+      mayaOpen: false,
+      mayaMinimized: false,
+      mayaTab: 'chat',
+      mayaInputMode: 'voice',
+      mayaStep: 0,
+      mayaMuted: false,
+      mayaListening: false,
+      mayaSpeaking: false,
+      mayaSimulating: false,
+      mayaMobileProgressOpen: false,
+      mayaMessages: [],
+      mayaData: { name: '', need: '', scope: '', location: '', email: '', phone: '' },
+      mayaStartTime: Date.now(),
+      mayaResult: null,
+      formStartTime: Date.now(),
+      formResult: null
+    };
+
+    function offsetDateISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function getCountry() { return COUNTRIES[state.countryCode] || COUNTRIES.US; }
+    function getT() { return I18N[state.langCode] || I18N.en; }
+    function getBcp47() {
+      const c = getCountry();
+      const l = c.langs.find((x) => x.code === state.langCode) || c.langs[0];
+      return l.bcp47;
+    }
+
+    function formatMoney(amount, currencyOverride = null) {
+      const c = getCountry();
+      const cur = currencyOverride || c.currency;
+      try {
+        return new Intl.NumberFormat(c.locale, { style: 'currency', currency: cur, maximumFractionDigits: 2 }).format(Number(amount) || 0);
+      } catch {
+        return `${c.symbol}${(Number(amount) || 0).toFixed(2)}`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function isOverdue(q) {
+      if (!q || !['sent', 'approved'].includes(q.status)) return false;
+      const today = new Date(offsetDateISO(0));
+      return new Date(q.due_date) < today;
+    }
+
+    function daysOverdue(q) {
+      const diff = new Date(offsetDateISO(0)) - new Date(q.due_date);
+      return Math.max(1, Math.round(diff / 86400000));
+    }
+
+    /* Deterministic JS Financial Engine (Never computed by AI) */
+    function computeFinancials(lineItems, taxRate, tierDelta = 0, depositPct = 30) {
+      const clean = (lineItems || []).map((li) => {
+        const qty = Number(li.quantity) || 0;
+        const up = Number(li.unit_price) || 0;
+        const mc = Number(li.material_cost) || 0;
+        return { ...li, quantity: qty, unit_price: up, material_cost: mc, line_total: +(qty * up).toFixed(2) };
+      });
+      const baseSub = clean.reduce((s, x) => s + x.line_total, 0);
+      const subtotal = +(baseSub + (Number(tierDelta) || 0)).toFixed(2);
+      const tax_amount = +(subtotal * ((Number(taxRate) || 0) / 100)).toFixed(2);
+      const total = +(subtotal + tax_amount).toFixed(2);
+      const total_cost = +clean.reduce((s, x) => s + (x.material_cost * x.quantity), 0).toFixed(2);
+      const net_profit = +(subtotal - total_cost).toFixed(2);
+      const margin_pct = subtotal > 0 ? Math.round((net_profit / subtotal) * 100) : 0;
+      const deposit_amount = +(total * ((Number(depositPct) || 0) / 100)).toFixed(2);
+      const balance_due = +(total - deposit_amount).toFixed(2);
+      return { line_items: clean, subtotal, tax_amount, total, total_cost, net_profit, margin_pct, deposit_amount, balance_due };
+    }
+
+    function parseJobNotes(notes) {
+      const text = (notes || '').trim();
+      const lower = text.toLowerCase();
+      const c = getCountry();
+      const s = c.rateScale;
+
+      let customer = 'Valued Homeowner';
+      const forMatch = text.match(/\bfor\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/);
+      if (forMatch) customer = forMatch[1];
+
+      let jobTitle = 'General Home Service Repair';
+      let items = [];
+
+      if (/\b(ac|a\/c|hvac|cool(ing)?|coil|gas|refrigerant|furnace|thermostat)\b/.test(lower)) {
+        jobTitle = 'AC Gas Refill & Evaporator Coil Service';
+        items = [
+          { description: 'R-410A Refrigerant Refill & Pressure Check', quantity: 1, unit_price: Math.round(165 * s), material_cost: Math.round(52 * s) },
+          { description: 'Evaporator Coil Deep Chemical Clean', quantity: 1, unit_price: Math.round(115 * s), material_cost: Math.round(18 * s) },
+          { description: 'Condensate Drain Flush & Calibration', quantity: 1, unit_price: Math.round(65 * s), material_cost: 0 }
+        ];
+      } else if (/\b(sinks?|pipes?|leak(s|ing)?|plumb(ing|er)?|valves?|drains?|toilets?|faucets?)\b/.test(lower)) {
+        jobTitle = 'Plumbing Leak Repair & Valve Replacement';
+        items = [
+          { description: 'Quarter-Turn Brass Shutoff Valve & Fittings', quantity: 1, unit_price: Math.round(110 * s), material_cost: Math.round(28 * s) },
+          { description: 'P-Trap & Seal Assembly Replacement', quantity: 1, unit_price: Math.round(85 * s), material_cost: Math.round(22 * s) },
+          { description: 'Licensed Plumbing Labor & Pressure Test', quantity: 1, unit_price: Math.round(95 * s), material_cost: 0 }
+        ];
+      } else if (/\b((re)?paint(ing)?|walls?|(bed|bath)?rooms?|primer|coats?|ceilings?)\b/.test(lower)) {
+        jobTitle = 'Interior Room Repaint & Primer Finish';
+        items = [
+          { description: 'Wall Prep, Patching & Stain-Block Primer', quantity: 1, unit_price: Math.round(180 * s), material_cost: Math.round(45 * s) },
+          { description: '2-Coat Low-VOC Matte Paint Application', quantity: 2, unit_price: Math.round(195 * s), material_cost: Math.round(65 * s) },
+          { description: 'Trim Cut-In & Drop-Cloth Cleanup', quantity: 1, unit_price: Math.round(90 * s), material_cost: Math.round(12 * s) }
+        ];
+      } else if (/\b(panels?|breakers?|electric(al|ian)?|outlets?|wir(e|es|ing)|switch(es)?|lights?|lighting)\b/.test(lower)) {
+        jobTitle = 'Electrical Panel & Breaker Upgrade';
+        items = [
+          { description: '20A AFCI/GFCI Circuit Breakers', quantity: 2, unit_price: Math.round(95 * s), material_cost: Math.round(50 * s) },
+          { description: '200A Panel Thermal Inspection & Torque Check', quantity: 1, unit_price: Math.round(145 * s), material_cost: 0 }
+        ];
+      } else {
+        jobTitle = text.length > 44 ? text.slice(0, 44) + '…' : (text || 'Custom Field Service');
+        items = [
+          { description: 'On-Site Diagnostic & Service Labor', quantity: 1.5, unit_price: Math.round(95 * s), material_cost: 0 },
+          { description: 'Replacement Parts & Field Materials', quantity: 1, unit_price: Math.round(75 * s), material_cost: Math.round(32 * s) }
+        ];
+      }
+
+      const option_tiers = [
+        { id: 'good', name: 'Good — Standard Fix', desc: 'Core repair with 90-day workmanship guarantee', price_delta: 0 },
+        { id: 'better', name: 'Better — Recommended', desc: 'Full preventive tune-up + 1-year warranty', price_delta: Math.round(65 * s) },
+        { id: 'best', name: 'Best — Priority Shield', desc: 'Heavy-duty parts upgrade + 2-year priority warranty', price_delta: Math.round(135 * s) }
+      ];
+
+      return {
+        customer_name: customer,
+        job_title: jobTitle,
+        line_items: items,
+        option_tiers,
+        terms: 'Payment due within 7 days of completion. Materials deposit due upon approval.'
+      };
+    }
+
+    function evaluateSpamShield({ name, email, phone, message, fillSeconds, honeypot }) {
+      let score = 5;
+      const signals = [];
+      const combined = `${name} ${email} ${message}`.toLowerCase();
+
+      if ((honeypot || '').trim().length > 0) { score += 55; signals.push('Hidden honeypot triggered'); }
+      if (Number(fillSeconds) < 3) { score += 35; signals.push(`Bot-speed submission (${Number(fillSeconds).toFixed(1)}s)`); }
+      if (/mailinator|tempmail|guerrillamail|yopmail|10minutemail/.test(combined)) { score += 30; signals.push('Disposable email domain'); }
+      if (/seo|backlink|crypto|casino|viagra|guaranteed #1|marketing blast|click here/.test(combined)) { score += 40; signals.push('Promotional spam keywords'); }
+      if (/https?:\/\/|www\./.test(message || '')) { score += 25; signals.push('External URL in job request'); }
+
+      score = Math.min(100, score);
+      if (signals.length === 0) signals.push('Natural human cadence & verified trade intent');
+      const verdict = score >= 55 ? 'BOT / SPAM' : score >= 28 ? 'REVIEW' : 'REAL JOB';
+      return { score, verdict, signals };
+    }
+
+    function buildShareableClientUrl(q) {
+      const compact = {
+        quote_id: q.quote_id, doc_type: q.doc_type, currency: q.currency,
+        customer_name: q.customer_name, job_title: q.job_title,
+        line_items: q.line_items, tax_label: q.tax_label, tax_rate: q.tax_rate,
+        enable_tiers: q.enable_tiers, option_tiers: q.option_tiers, selected_tier_id: q.selected_tier_id,
+        deposit_pct: q.deposit_pct, status: q.status, due_date: q.due_date,
+        approved_by: q.approved_by, approved_at: q.approved_at,
+        companyName: state.profile.companyName, licenseNo: state.profile.licenseNo, paymentHandle: state.profile.paymentHandle,
+        phone: state.profile.phone, email: state.profile.notificationEmail
+      };
+      const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(compact)))));
+      const base = window.location.href.split('?')[0].split('#')[0];
+      return `${base}?view=client&d=${encoded}`;
+    }
+
+    function cleanShared(v, key) {
+      if (Array.isArray(v)) return key === 'photos' ? [] : v.map((x) => cleanShared(x));
+      if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cleanShared(x, k)]));
+      if (typeof v !== 'string') return v;
+      if (key === 'signature_data') return null;
+      if (key === 'id' || key === 'selected_tier_id') return v.replace(/[^\w-]/g, '');
+      return v.replace(/[<>"'`\\]/g, (m) => ({ "'": '’', '`': '’' }[m] || ''));
+    }
+
+    function seedDefaults() {
+      const q1Items = [
+        { description: 'Quarter-Turn Brass Shutoff Valve', quantity: 1, unit_price: 115, material_cost: 28 },
+        { description: 'P-Trap & Drain Assembly Swap', quantity: 1, unit_price: 85, material_cost: 22 },
+        { description: 'Plumbing Labor & Pressure Test', quantity: 1, unit_price: 95, material_cost: 0 }
+      ];
+      const f1 = computeFinancials(q1Items, 8.25, 0, 30);
+
+      const q2Items = [
+        { description: '20A AFCI/GFCI Breakers', quantity: 2, unit_price: 95, material_cost: 52 },
+        { description: '200A Main Panel Inspection', quantity: 1, unit_price: 145, material_cost: 0 }
+      ];
+      const f2 = computeFinancials(q2Items, 8.25, 65, 30);
+
+      const q3Items = [
+        { description: 'R-410A Refrigerant Refill (2 lbs)', quantity: 1, unit_price: 165, material_cost: 55 },
+        { description: 'Evaporator Coil Deep Chemical Clean', quantity: 1, unit_price: 120, material_cost: 18 }
+      ];
+      const f3 = computeFinancials(q3Items, 8.25, 0, 30);
+
+      const tiers = [
+        { id: 'good', name: 'Good — Standard Fix', desc: 'Core repair with 90-day guarantee', price_delta: 0 },
+        { id: 'better', name: 'Better — Recommended', desc: 'Preventive tune-up + 1-year warranty', price_delta: 65 },
+        { id: 'best', name: 'Best — Priority Shield', desc: 'Heavy-duty parts + 2-year priority warranty', price_delta: 135 }
+      ];
+
+      state.quotes = [
+        {
+          quote_id: 'QH-1041', doc_type: 'QUOTE', country_code: 'US', currency: 'USD',
+          customer_name: 'Sarah Jenkins', job_title: 'Kitchen Sink Drain & Valve Replacement',
+          line_items: f1.line_items, tax_label: 'Sales Tax', tax_rate: 8.25,
+          enable_tiers: true, option_tiers: tiers, selected_tier_id: 'good', photos: [DEMO_BEFORE_PHOTO],
+          ...f1, deposit_pct: 30, terms: 'Payment due within 7 days of completion.',
+          status: 'draft', due_date: offsetDateISO(7), created_date: offsetDateISO(0),
+          approved_by: null, approved_at: null, signature_data: null
+        },
+        {
+          quote_id: 'QH-1042', doc_type: 'QUOTE', country_code: 'US', currency: 'USD',
+          customer_name: 'Marcus Rivera', job_title: '200A Electrical Panel Inspection & Breakers',
+          line_items: f2.line_items, tax_label: 'Sales Tax', tax_rate: 8.25,
+          enable_tiers: true, option_tiers: tiers, selected_tier_id: 'better', photos: [],
+          ...f2, deposit_pct: 30, terms: '30% materials deposit due upon approval.',
+          status: 'approved', due_date: offsetDateISO(5), created_date: offsetDateISO(-1),
+          approved_by: 'Marcus Rivera', approved_at: offsetDateISO(0), signature_data: null
+        },
+        {
+          quote_id: 'QH-1043', doc_type: 'INVOICE', country_code: 'US', currency: 'USD',
+          customer_name: 'David Chen', job_title: 'AC Compressor Gas Refill & Coil Clean',
+          line_items: f3.line_items, tax_label: 'Sales Tax', tax_rate: 8.25,
+          enable_tiers: false, option_tiers: tiers, selected_tier_id: 'good', photos: [],
+          ...f3, deposit_pct: 30, terms: 'Net 7 days. Thank you for your business!',
+          status: 'sent', due_date: offsetDateISO(-4), created_date: offsetDateISO(-11),
+          approved_by: null, approved_at: null, signature_data: null
+        }
+      ];
+
+      state.orders = [
+        {
+          order_id: 'ORD-504', quote_id: 'QH-1042', source: 'Maya Concierge',
+          customer_name: 'Marcus Rivera', customer_email: 'marcus.rivera@gmail.com', customer_phone: '(555) 482-9104',
+          job_request: '200A panel tripping two bedroom breakers — need inspection and AFCI swap.',
+          fill_seconds: 26.4, risk_score: 8, verdict: 'REAL JOB',
+          signals: ['Natural human cadence & verified trade intent'],
+          estimated_value: f2.total, currency: 'USD', email_status: 'Email Sent', created_at: offsetDateISO(-1)
+        },
+        {
+          order_id: 'ORD-503', quote_id: null, source: 'Web Form',
+          customer_name: 'SEO Rank Pro', customer_email: 'offers@mailinator.com', customer_phone: '000-000-0000',
+          job_request: 'Guaranteed #1 Google SEO backlinks! Visit https://seo-blast.example now!',
+          fill_seconds: 1.1, risk_score: 96, verdict: 'BOT / SPAM',
+          signals: ['Hidden honeypot triggered', 'Bot-speed submission (1.1s)', 'Disposable email domain', 'Promotional spam keywords'],
+          estimated_value: 0, currency: 'USD', email_status: 'Suppressed — Spam Blocked', created_at: offsetDateISO(-1)
+        },
+        {
+          order_id: 'ORD-502', quote_id: 'QH-1043', source: 'Maya Concierge',
+          customer_name: 'David Chen', customer_email: 'david.chen@outlook.com', customer_phone: '(555) 774-2091',
+          job_request: 'Upstairs AC blowing warm air — needs refrigerant refill and coil wash.',
+          fill_seconds: 19.8, risk_score: 10, verdict: 'REAL JOB',
+          signals: ['Natural human cadence & verified trade intent'],
+          estimated_value: f3.total, currency: 'USD', email_status: 'Email Sent', created_at: offsetDateISO(-11)
+        }
+      ];
+
+      state.alerts = [
+        {
+          id: 'AL-902', to: DEFAULT_PROFILE.notificationEmail,
+          subject: `[QuoteHawk REAL JOB] Marcus Rivera — 200A Panel Inspection (${formatMoney(f2.total, 'USD')})`,
+          timestamp: '10:14 AM', customer_name: 'Marcus Rivera', customer_email: 'marcus.rivera@gmail.com',
+          quote_id: 'QH-1042', summary: 'Maya Concierge verified a real job (Risk 8/100) and generated QH-1042.',
+          status: 'Logged in Outbox'
+        },
+        {
+          id: 'AL-901', to: DEFAULT_PROFILE.notificationEmail,
+          subject: `[QuoteHawk OVERDUE] David Chen — QH-1043 is 4 days past due`,
+          timestamp: 'Yesterday', customer_name: 'David Chen', customer_email: 'david.chen@outlook.com',
+          quote_id: 'QH-1043', summary: 'Invoice QH-1043 is overdue. 1-tap WhatsApp reminder is ready in Quote Studio.',
+          status: 'Logged in Outbox'
+        }
+      ];
+    }
+
+    function loadAll() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) { seedDefaults(); saveAll(); return; }
+        const parsed = JSON.parse(raw);
+        if (parsed.countryCode && COUNTRIES[parsed.countryCode]) state.countryCode = parsed.countryCode;
+        if (parsed.langCode) state.langCode = parsed.langCode;
+        if (parsed.profile) state.profile = { ...DEFAULT_PROFILE, ...parsed.profile };
+        state.quotes = Array.isArray(parsed.quotes) && parsed.quotes.length ? parsed.quotes : [];
+        state.orders = Array.isArray(parsed.orders) && parsed.orders.length ? parsed.orders : [];
+        state.alerts = Array.isArray(parsed.alerts) && parsed.alerts.length ? parsed.alerts : [];
+        if (!state.quotes.length) seedDefaults();
+      } catch {
+        seedDefaults();
+      }
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          countryCode: state.countryCode,
+          langCode: state.langCode,
+          profile: state.profile,
+          quotes: state.quotes,
+          orders: state.orders,
+          alerts: state.alerts
+        }));
+      } catch {}
+    }
+
+    function showToast(message, tone = 'terracotta') {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+      const el = document.createElement('div');
+      el.className = `toast-item ${tone}`;
+      el.textContent = message;
+      stack.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3400);
+    }
+
+    function copyText(text, successMsg = 'Copied to clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg, 'emerald'); }
+      catch { showToast('Copy failed — please copy manually.', 'crimson'); }
+      document.body.removeChild(ta);
+    }
+
+    async function dispatchWebhook(order, quote, alertObj) {
+      const url = (state.profile.webhookUrl || '').trim();
+      if (!url) return false;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            order,
+            quote_id: quote ? quote.quote_id : null,
+            quote_total: quote ? quote.total : 0,
+            contractor_email: state.profile.notificationEmail,
+            email_subject: alertObj ? alertObj.subject : null,
+            email_body: alertObj ? alertObj.summary : null,
+            send_email: order ? order.verdict === 'REAL JOB' : true
+          })
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    /* =========================================================================
+       4. NAVIGATION & CHROME
+       ========================================================================= */
+    function navigateTo(page, quoteId = null) {
+      state.page = page;
+      state.clientPreviewMode = false;
+      if (quoteId) state.activeQuoteId = quoteId;
+      const hash = page === 'detail' && quoteId ? `#quote/${quoteId}` : `#${page}`;
+      if (window.location.hash !== hash) window.location.hash = hash;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function scrollToCompare() {
+      if (state.page !== 'home') {
+        state.page = 'home';
+        window.location.hash = '#home';
+        render();
+        setTimeout(() => {
+          const el = document.getElementById('compare-section');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 60);
+      } else {
+        const el = document.getElementById('compare-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function toggleMobileMenu() { document.getElementById('mobile-drawer').classList.toggle('hidden'); }
+    function closeMobileMenu() { document.getElementById('mobile-drawer').classList.add('hidden'); }
+
+    function updateChrome() {
+      const hide = state.statelessPortal || state.clientPreviewMode;
+      document.getElementById('site-header').classList.toggle('hidden', hide);
+      document.getElementById('site-footer').classList.toggle('hidden', hide);
+      document.getElementById('maya-dock').classList.toggle('hidden', hide || state.mayaOpen);
+      if (hide) return;
+
+      const c = getCountry();
+      const t = getT();
+      document.getElementById('hdr-tagline').textContent = t.tagline;
+      document.getElementById('hdr-flag').textContent = c.flag;
+      document.getElementById('hdr-country').textContent = `${c.code} · ${c.currency}`;
+      document.getElementById('mob-country-label').textContent = `${c.flag} ${c.code}`;
+      document.getElementById('nav-studio-count').textContent = state.quotes.length;
+      document.getElementById('mob-studio-count').textContent = state.quotes.length;
+      document.getElementById('hdr-alerts-count').textContent = state.alerts.length;
+      document.getElementById('mob-alerts-count').textContent = state.alerts.length;
+      document.getElementById('launcher-maya-tag').textContent = t.mayaTag;
+
+      const activeMap = { home: 'nav-home', studio: 'nav-studio', create: 'nav-create', detail: 'nav-studio' };
+      ['nav-home', 'nav-studio', 'nav-create', 'nav-maya', 'nav-compare'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', state.mayaOpen ? id === 'nav-maya' : activeMap[state.page] === id);
+      });
+
+      const fc = document.getElementById('footer-countries');
+      fc.innerHTML = Object.values(COUNTRIES).map((co) => `
+        <button class="footer-country-btn ${co.code === state.countryCode ? 'active' : ''}" onclick="selectLocale('${co.code}', '${co.langs[0].code}')">
+          ${co.flag} ${co.code}
+        </button>
+      `).join('');
+    }
+
+    /* =========================================================================
+       5. PAGE 1: OVERVIEW (#home) WITH INTERACTIVE 3D HERO SIMULATOR
+       ========================================================================= */
+    function renderHomePage() {
+      const t = getT();
+      const c = getCountry();
+      const sim = HERO_SIM_PRESETS[state.heroTrade] || HERO_SIM_PRESETS.hvac;
+      const scaledItems = sim.items.map((it) => ({
+        ...it,
+        unit_price: Math.round(it.unit_price * c.rateScale)
+      }));
+      const fin = computeFinancials(scaledItems, c.taxRate, 0, 30);
+
+      return `
+        <section class="hero-section hero-grid-bg">
+          <div class="container hero-grid">
+            <div>
+              <span class="badge badge-terracotta">${t.heroBadge}</span>
+              <h1 class="hero-title">${t.heroTitle1}<span>${t.heroTitle2}</span></h1>
+              <p class="hero-desc">${t.heroDesc}</p>
+              <div class="hero-cta-row">
+                <button class="btn btn-primary btn-lg" onclick="startNewQuote()">${t.ctaPrimary} →</button>
+                <button class="btn btn-navy btn-lg" onclick="navigateTo('studio')">${t.ctaStudio}</button>
+                <button class="btn btn-ceramic btn-lg" onclick="openMayaSanctuary()">
+                  <img src="${MAYA_FALLBACK_SVG}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;" alt="Maya" />
+                  <span>${t.ctaMaya}</span>
+                </button>
+              </div>
+              <div class="hero-trust-row">
+                <span>✓ Deterministic JS Math</span>
+                <span>✓ 7 Countries &amp; Multi-Language</span>
+                <span>✓ Built-in Bot Spam Shield</span>
+              </div>
+            </div>
+
+            <div class="stage-wrapper">
+              <div id="hero-3d-stage" class="stage-3d">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                  <span class="badge badge-navy">LIVE 3D QUOTE SIMULATOR</span>
+                  <span class="mono" style="font-size:12px;color:var(--slate);">${c.flag} ${c.currency} · ${c.taxLabel} ${c.taxRate}%</span>
+                </div>
+
+                <div class="stage-tabs">
+                  ${Object.keys(HERO_SIM_PRESETS).map((k) => `
+                    <button class="stage-tab ${state.heroTrade === k ? 'active' : ''}" onclick="state.heroTrade='${k}'; render();">
+                      ${HERO_SIM_PRESETS[k].label}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div class="voice-bubble">
+                  <span class="pulse-dot"></span>
+                  <div>
+                    <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;color:#94A3B8;margin-bottom:2px;">Spoken Field Note</div>
+                    <div>${sim.voice}</div>
+                  </div>
+                </div>
+
+                <div style="border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--surface-soft);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                    <div>
+                      <div style="font-weight:700;font-size:15px;">${sim.title}</div>
+                      <div style="font-size:12px;color:var(--slate);">Client: ${sim.customer}</div>
+                    </div>
+                    <span class="badge badge-emerald">Auto-itemized</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
+                    ${fin.line_items.map((li) => `
+                      <div style="display:flex;justify-content:space-between;font-size:13px;gap:8px;">
+                        <span style="color:var(--slate);">${li.description} ×${li.quantity}</span>
+                        <span class="mono" style="font-weight:700;white-space:nowrap;">${formatMoney(li.line_total)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <div style="border-top:1px dashed var(--border-strong);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
+                    <div style="font-size:12px;color:var(--slate);">Includes ${c.taxLabel} (${c.taxRate}%)</div>
+                    <div class="mono" style="font-size:20px;font-weight:700;color:var(--navy);">${formatMoney(fin.total)}</div>
+                  </div>
+                </div>
+
+                <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <span style="font-size:12px;color:var(--slate);">Edit line items, tiers &amp; e-signature</span>
+                  <button class="btn btn-primary btn-sm" onclick="openHeroSimInStudio()">Open in Studio →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div class="section-header">
+              <span class="badge badge-navy">Why Solo Trades Switch</span>
+              <h2 class="section-title">Built for trucks and job sites, not accounting desks.</h2>
+            </div>
+            <div class="grid-2">
+              <div class="card card-pad-lg" style="border-top:4px solid var(--crimson);">
+                <span class="badge badge-crimson" style="margin-bottom:12px;">The Old Way</span>
+                <h3 style="font-size:21px;margin-bottom:10px;">Messy WhatsApp drafts &amp; unpaid invoices</h3>
+                <p style="color:var(--slate);font-size:14.5px;line-height:1.65;">
+                  Typing estimates late at night after a 10-hour shift, losing jobs to faster competitors, forgetting who owes money, and wasting time answering spam form submissions.
+                </p>
+              </div>
+              <div class="card card-pad-lg" style="border-top:4px solid var(--emerald);">
+                <span class="badge badge-emerald" style="margin-bottom:12px;">The QuoteHawk Way</span>
+                <h3 style="font-size:21px;margin-bottom:10px;">60-second voice quotes, Maya Concierge &amp; spam shield</h3>
+                <p style="color:var(--slate);font-size:14.5px;line-height:1.65;">
+                  Speak the job or let Maya chat with customers by voice or text, build Good/Better/Best tiers, collect finger e-signatures, and filter spam bots automatically.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" style="padding-top:12px;">
+          <div class="container">
+            <div class="section-header">
+              <span class="badge badge-terracotta">3-Step Field Workflow</span>
+              <h2 class="section-title">From driveway voice note to paid invoice.</h2>
+            </div>
+            <div class="grid-3">
+              <div class="card card-pad card-hover">
+                <div class="mono" style="font-size:13px;font-weight:700;color:var(--terracotta);margin-bottom:8px;">STEP 01</div>
+                <h3 style="font-size:19px;margin-bottom:8px;">Speak or Let Maya Qualify</h3>
+                <p style="font-size:14px;color:var(--slate);">Dictate job notes in your language or let Maya greet customers 24/7 by voice or text and block spam bots automatically.</p>
+              </div>
+              <div class="card card-pad card-hover">
+                <div class="mono" style="font-size:13px;font-weight:700;color:var(--terracotta);margin-bottom:8px;">STEP 02</div>
+                <h3 style="font-size:19px;margin-bottom:8px;">Send 1-Tap Approval &amp; E-Sign</h3>
+                <p style="font-size:14px;color:var(--slate);">Homeowners pick their Good/Better/Best option tier and sign directly on their phone screen—no login needed.</p>
+              </div>
+              <div class="card card-pad card-hover">
+                <div class="mono" style="font-size:13px;font-weight:700;color:var(--terracotta);margin-bottom:8px;">STEP 03</div>
+                <h3 style="font-size:19px;margin-bottom:8px;">Convert to Invoice &amp; Scan QR</h3>
+                <p style="font-size:14px;color:var(--slate);">Flip approved quotes to invoices with an upfront materials deposit, your payment details, and 1-tap WhatsApp overdue reminders.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" style="padding-top:12px;">
+          <div class="container">
+            <div class="card card-pad-lg">
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:18px;">
+                <div>
+                  <span class="badge badge-cobalt">Global Multi-Country Engine</span>
+                  <h2 style="font-size:clamp(21px,2.6vw,26px);margin-top:8px;">Switch country, currency, tax &amp; language in one click.</h2>
+                </div>
+                <span class="mono" style="font-size:13px;color:var(--slate);">Active: ${c.flag} ${c.name} (${c.taxLabel} ${c.taxRate}%)</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                ${Object.values(COUNTRIES).map((co) => `
+                  <button class="btn ${co.code === state.countryCode ? 'btn-navy' : 'btn-ceramic'} btn-sm" onclick="selectLocale('${co.code}', '${co.langs[0].code}')">
+                    <span>${co.flag}</span>
+                    <span>${co.name}</span>
+                    <span class="mono" style="opacity:0.8;">${co.symbol} · ${co.taxLabel}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="compare-section" class="section" style="padding-top:12px;">
+          <div class="container">
+            <div class="section-header">
+              <span class="badge badge-navy">Competitor Benchmark</span>
+              <h2 class="section-title">How QuoteHawk compares to legacy invoicing tools.</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Capability</th>
+                    <th>QuoteHawk</th>
+                    <th>QuickBooks Online</th>
+                    <th>Zoho Invoice</th>
+                    <th>Joist</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>60-Second Voice-to-Quote</strong></td>
+                    <td><span class="badge badge-emerald">Built-in + Maya</span></td>
+                    <td>Partial (Paid)</td>
+                    <td>No</td>
+                    <td>Manual typing</td>
+                  </tr>
+                  <tr>
+                    <td><strong>No-Login Client E-Sign + Tiers</strong></td>
+                    <td><span class="badge badge-emerald">1-Tap Link</span></td>
+                    <td>Basic estimate</td>
+                    <td>Portal login</td>
+                    <td>Paid tier</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Bot Spam Shield + Google Sheets</strong></td>
+                    <td><span class="badge badge-emerald">Included Free</span></td>
+                    <td>No</td>
+                    <td>No</td>
+                    <td>No</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Accounting Bloat</strong></td>
+                    <td><span class="badge badge-emerald">Zero Clutter</span></td>
+                    <td>Heavy ledgers</td>
+                    <td>Corporate forms</td>
+                    <td>Moderate</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" style="padding-top:10px;">
+          <div class="container">
+            <div class="navy-band">
+              <div>
+                <h2>Ready to quote your next job in under 60 seconds?</h2>
+                <p>Zero login walls. Test the voice-to-quote flow, client e-signature portal, and Maya's Spam Shield right now.</p>
+              </div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-lg" onclick="startNewQuote()">Create Quote Now</button>
+                <button class="btn btn-ceramic btn-lg" onclick="openMayaSanctuary()">Chat with Maya</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function openHeroSimInStudio() {
+      const c = getCountry();
+      const sim = HERO_SIM_PRESETS[state.heroTrade] || HERO_SIM_PRESETS.hvac;
+      const scaled = sim.items.map((it) => ({
+        ...it,
+        unit_price: Math.round(it.unit_price * c.rateScale),
+        material_cost: Math.round(it.material_cost * c.rateScale)
+      }));
+      startNewQuote({
+        raw_notes: sim.voice.replace(/"/g, ''),
+        customer_name: sim.customer,
+        job_title: sim.title,
+        line_items: scaled
+      });
+    }
+
+    function bindHero3D() {
+      const el = document.getElementById('hero-3d-stage');
+      if (!el) return;
+      el.onmousemove = (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 6}deg)`;
+      };
+      el.onmouseleave = () => { el.style.transform = 'rotateY(0deg) rotateX(0deg)'; };
+    }
+
+    /* =========================================================================
+       6. PAGE 2: QUOTE STUDIO (#studio) — QUOTES & ORDERS/SPAM SHIELD
+       ========================================================================= */
+    function renderStudioPage() {
+      const t = getT();
+      const blockedCount = state.orders.filter((o) => o.verdict === 'BOT / SPAM').length;
+
+      return `
+        <div class="container" style="padding-top:30px;padding-bottom:36px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:20px;">
+            <div>
+              <h1 style="font-size:clamp(26px,3.2vw,32px);">Quote Studio</h1>
+              <p style="color:var(--slate);font-size:14.5px;margin-top:4px;">Manage quotes, invoices, client approvals, and incoming orders.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-navy" onclick="openMayaSanctuary()">Ask Maya ✨</button>
+              <button class="btn btn-primary" onclick="startNewQuote()">${t.newQuote}</button>
+            </div>
+          </div>
+
+          <div class="tab-bar" style="margin-bottom:22px;">
+            <button class="tab-btn ${state.studioTab === 'quotes' ? 'active' : ''}" onclick="state.studioTab='quotes'; render();">
+              <span>Quotes &amp; Invoices</span>
+              <span class="badge badge-navy" style="padding:1px 7px;">${state.quotes.length}</span>
+            </button>
+            <button class="tab-btn ${state.studioTab === 'orders' ? 'active' : ''}" onclick="state.studioTab='orders'; render();">
+              <span>Orders &amp; Bot Spam Shield</span>
+              <span class="badge badge-crimson" style="padding:1px 7px;">${blockedCount} blocked</span>
+            </button>
+          </div>
+
+          ${state.studioTab === 'orders' ? renderOrdersTab() : renderQuotesTab()}
+        </div>
+      `;
+    }
+
+    function renderQuotesTab() {
+      const t = getT();
+      const pendingTotal = state.quotes.filter((q) => ['draft', 'sent', 'approved'].includes(q.status)).reduce((s, q) => s + q.total, 0);
+      const overdueTotal = state.quotes.filter((q) => isOverdue(q)).reduce((s, q) => s + q.total, 0);
+      const paidTotal = state.quotes.filter((q) => q.status === 'paid').reduce((s, q) => s + q.total, 0);
+
+      const filters = [
+        { id: 'all', label: 'All', count: state.quotes.length },
+        { id: 'draft', label: 'Draft', count: state.quotes.filter((q) => q.status === 'draft').length },
+        { id: 'sent', label: 'Sent', count: state.quotes.filter((q) => q.status === 'sent').length },
+        { id: 'approved', label: 'Approved', count: state.quotes.filter((q) => q.status === 'approved').length },
+        { id: 'paid', label: 'Paid', count: state.quotes.filter((q) => q.status === 'paid').length },
+        { id: 'overdue', label: 'Overdue', count: state.quotes.filter((q) => isOverdue(q)).length }
+      ];
+
+      const visible = state.quotes.filter((q) => {
+        if (state.quoteFilter === 'all') return true;
+        if (state.quoteFilter === 'overdue') return isOverdue(q);
+        return q.status === state.quoteFilter;
+      });
+
+      return `
+        <div class="grid-3" style="margin-bottom:20px;">
+          <div class="card card-pad">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--slate);">${t.pending}</div>
+            <div class="mono" style="font-size:clamp(22px,2.6vw,28px);font-weight:700;margin-top:6px;">${formatMoney(pendingTotal)}</div>
+          </div>
+          <div class="card card-pad" style="${overdueTotal > 0 ? 'border-color:rgba(220,38,38,0.4);background:var(--crimson-soft);' : ''}">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--crimson);">${t.overdue}</div>
+            <div class="mono" style="font-size:clamp(22px,2.6vw,28px);font-weight:700;color:var(--crimson);margin-top:6px;">${formatMoney(overdueTotal)}</div>
+          </div>
+          <div class="card card-pad">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--emerald);">${t.paid}</div>
+            <div class="mono" style="font-size:clamp(22px,2.6vw,28px);font-weight:700;color:var(--emerald);margin-top:6px;">${formatMoney(paidTotal)}</div>
+          </div>
+        </div>
+
+        <div class="filter-row" style="margin-bottom:18px;">
+          ${filters.map((f) => `
+            <button class="filter-pill ${state.quoteFilter === f.id ? 'active' : ''}" onclick="state.quoteFilter='${f.id}'; render();">
+              <span>${f.label}</span>
+              <span class="mono" style="font-size:11.5px;opacity:0.8;">${f.count}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${visible.length === 0 ? `<div class="card card-pad" style="text-align:center;color:var(--slate);">No quotes in this filter.</div>` : visible.map((q) => {
+            const ov = isOverdue(q);
+            const badgeCls = ov ? 'badge-crimson' : q.status === 'paid' || q.status === 'approved' ? 'badge-emerald' : q.status === 'sent' ? 'badge-cobalt' : 'badge-amber';
+            const statusText = ov ? `OVERDUE (${daysOverdue(q)}d)` : q.status.toUpperCase();
+            return `
+              <div class="card card-pad card-hover" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;" onclick="navigateTo('detail', '${q.quote_id}')">
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                    <span class="mono badge badge-navy">${q.quote_id}</span>
+                    <span class="badge ${q.doc_type === 'INVOICE' ? 'badge-terracotta' : 'badge-navy'}">${q.doc_type}</span>
+                    <span class="badge ${badgeCls}">${statusText}</span>
+                    <span class="mono" style="font-size:12px;color:var(--slate);">Due: ${q.due_date}</span>
+                  </div>
+                  <div style="font-weight:700;font-size:16.5px;">${escapeHtml(q.customer_name)} — ${escapeHtml(q.job_title)}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="mono" style="font-size:21px;font-weight:700;">${formatMoney(q.total, q.currency)}</div>
+                  <div style="font-size:12px;color:var(--terracotta);font-weight:700;margin-top:2px;">Open Detail →</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderOrdersTab() {
+      const real = state.orders.filter((o) => o.verdict === 'REAL JOB');
+      const spam = state.orders.filter((o) => o.verdict === 'BOT / SPAM');
+      const review = state.orders.filter((o) => o.verdict === 'REVIEW');
+      const realVal = real.reduce((s, o) => s + (Number(o.estimated_value) || 0), 0);
+
+      const visible = state.orders.filter((o) => {
+        if (state.orderFilter === 'real') return o.verdict === 'REAL JOB';
+        if (state.orderFilter === 'spam') return o.verdict === 'BOT / SPAM';
+        if (state.orderFilter === 'review') return o.verdict === 'REVIEW';
+        return true;
+      });
+
+      return `
+        <div class="grid-3" style="margin-bottom:20px;">
+          <div class="card card-pad">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--emerald);">Verified Real Jobs</div>
+            <div class="mono" style="font-size:28px;font-weight:700;color:var(--emerald);margin-top:6px;">${real.length}</div>
+          </div>
+          <div class="card card-pad" style="border-color:rgba(220,38,38,0.35);background:var(--crimson-soft);">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--crimson);">Blocked Spam Bots</div>
+            <div class="mono" style="font-size:28px;font-weight:700;color:var(--crimson);margin-top:6px;">${spam.length}</div>
+          </div>
+          <div class="card card-pad">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--slate);">Real Job Pipeline</div>
+            <div class="mono" style="font-size:28px;font-weight:700;margin-top:6px;">${formatMoney(realVal)}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <div class="filter-row">
+            <button class="filter-pill ${state.orderFilter === 'real' ? 'active' : ''}" onclick="state.orderFilter='real'; render();">Real Jobs (${real.length})</button>
+            <button class="filter-pill ${state.orderFilter === 'spam' ? 'active' : ''}" onclick="state.orderFilter='spam'; render();">Blocked Spam (${spam.length})</button>
+            <button class="filter-pill ${state.orderFilter === 'review' ? 'active' : ''}" onclick="state.orderFilter='review'; render();">Review (${review.length})</button>
+            <button class="filter-pill ${state.orderFilter === 'all' ? 'active' : ''}" onclick="state.orderFilter='all'; render();">All (${state.orders.length})</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-ceramic btn-sm" onclick="exportOrdersCsv()">Export CSV (Google Sheets)</button>
+            <button class="btn btn-navy btn-sm" onclick="syncAllOrdersWebhook()">Sync to Google Sheet Webhook</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${visible.map((o) => {
+            const isSpam = o.verdict === 'BOT / SPAM';
+            const meterColor = o.risk_score >= 55 ? 'var(--crimson)' : o.risk_score >= 25 ? 'var(--amber)' : 'var(--emerald)';
+            return `
+              <div class="card card-pad" style="${isSpam ? 'border-color:rgba(220,38,38,0.35);background:#FFFDFD;' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:220px;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                      <span class="mono badge badge-navy">${o.order_id}</span>
+                      <span class="badge badge-cobalt">${o.source}</span>
+                      <span class="badge ${isSpam ? 'badge-crimson' : 'badge-emerald'}">${o.verdict}</span>
+                      <span class="mono" style="font-size:11.5px;color:var(--slate);">Fill: ${o.fill_seconds}s</span>
+                    </div>
+                    <div style="font-weight:700;font-size:16px;">${escapeHtml(o.customer_name)} <span class="mono" style="font-size:12.5px;font-weight:500;color:var(--slate);">· ${escapeHtml(o.customer_email)}</span></div>
+                    <p style="font-size:13.5px;color:var(--slate);margin:5px 0 8px;">${escapeHtml(o.job_request)}</p>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      ${(o.signals || []).map((s) => `<span class="badge ${isSpam ? 'badge-crimson' : 'badge-navy'}" style="font-size:10.5px;">${escapeHtml(s)}</span>`).join('')}
+                    </div>
+                  </div>
+                  <div style="width:220px;max-width:100%;display:flex;flex-direction:column;gap:10px;">
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                        <span style="color:var(--slate);">Bot Risk Score</span>
+                        <strong class="mono" style="color:${meterColor};">${o.risk_score}/100</strong>
+                      </div>
+                      <div class="meter-track"><div class="meter-fill" style="width:${o.risk_score}%;background:${meterColor};"></div></div>
+                      <div class="mono" style="font-size:11px;margin-top:5px;color:${isSpam ? 'var(--crimson)' : 'var(--emerald)'};font-weight:700;">${escapeHtml(o.email_status)}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      ${o.verdict !== 'REAL JOB' ? `<button class="btn btn-emerald btn-sm" onclick="overrideOrder('${o.order_id}','REAL JOB')">Mark Real</button>` : ''}
+                      ${o.verdict !== 'BOT / SPAM' ? `<button class="btn btn-crimson btn-sm" onclick="overrideOrder('${o.order_id}','BOT / SPAM')">Mark Spam</button>` : ''}
+                      ${o.quote_id ? `<button class="btn btn-navy btn-sm" onclick="navigateTo('detail','${o.quote_id}')">View Quote</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function overrideOrder(orderId, verdict) {
+      const o = state.orders.find((x) => x.order_id === orderId);
+      if (!o) return;
+      o.verdict = verdict;
+      o.risk_score = verdict === 'REAL JOB' ? 10 : 92;
+      o.signals = [verdict === 'REAL JOB' ? 'Manually verified by contractor' : 'Manually marked spam'];
+      o.email_status = verdict === 'REAL JOB' ? 'Verified Real Job' : 'Suppressed — Spam Blocked';
+      saveAll();
+      render();
+      showToast(`Order ${orderId} marked as ${verdict}`, verdict === 'REAL JOB' ? 'emerald' : 'crimson');
+    }
+
+    function exportOrdersCsv() {
+      const headers = ['Order ID', 'Date', 'Source', 'Customer', 'Email', 'Phone', 'Job Request', 'Fill(s)', 'Risk Score', 'Verdict', 'Signals', 'Quote ID', 'Value', 'Email Status'];
+      const rows = state.orders.map((o) => [
+        o.order_id, o.created_at, o.source, o.customer_name, o.customer_email, o.customer_phone,
+        o.job_request, o.fill_seconds, o.risk_score, o.verdict, (o.signals || []).join('; '),
+        o.quote_id || '', o.estimated_value || 0, o.email_status
+      ].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `QuoteHawk_Orders_${offsetDateISO(0)}.csv`;
+      a.click();
+      showToast('Exported Google Sheets CSV!', 'emerald');
+    }
+
+    async function syncAllOrdersWebhook() {
+      if (!(state.profile.webhookUrl || '').trim()) {
+        showToast('Add a Google Sheets Webhook URL in My Business first.', 'crimson');
+        openBusinessDrawer();
+        return;
+      }
+      for (const o of state.orders) await dispatchWebhook(o, null, null);
+      showToast(`Synced ${state.orders.length} orders to Google Sheet Webhook!`, 'emerald');
+    }
+
+    /* =========================================================================
+       7. PAGE 3: CREATE QUOTE (#create)
+       ========================================================================= */
+    function startNewQuote(prefill = null) {
+      const c = getCountry();
+      state.draft = {
+        raw_notes: prefill ? prefill.raw_notes : '',
+        customer_name: prefill ? prefill.customer_name : '',
+        job_title: prefill ? prefill.job_title : '',
+        due_date: offsetDateISO(7),
+        tax_rate: c.taxRate,
+        enable_tiers: true,
+        option_tiers: [
+          { id: 'good', name: 'Good — Standard Fix', desc: 'Core repair with 90-day workmanship guarantee', price_delta: 0 },
+          { id: 'better', name: 'Better — Recommended', desc: 'Includes full preventive tune-up & 1-year warranty', price_delta: Math.round(65 * c.rateScale) },
+          { id: 'best', name: 'Best — Priority Shield', desc: 'Heavy-duty parts upgrade + 2-year priority warranty', price_delta: Math.round(135 * c.rateScale) }
+        ],
+        line_items: prefill ? prefill.line_items : [],
+        photos: [],
+        terms: 'Payment due within 7 days of completion. Materials deposit due upon approval.'
+      };
+      navigateTo('create');
+    }
+
+    function renderCreatePage() {
+      if (!state.draft) startNewQuote();
+      const d = state.draft;
+      const c = getCountry();
+      const fin = computeFinancials(d.line_items, d.tax_rate, 0, state.profile.defaultDepositPct);
+
+      const samples = [
+        'AC gas refill & evaporator coil clean for John',
+        'Kitchen sink leak & brass valve repair for Maria',
+        '2-bedroom living room repaint & primer for Alex'
+      ];
+
+      return `
+        <div class="container-narrow" style="padding-top:30px;padding-bottom:44px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+            <div>
+              <h1 style="font-size:clamp(26px,3.2vw,30px);">Create Quote</h1>
+              <p style="color:var(--slate);font-size:14.5px;">Speak or type rough job notes — items are drafted from keywords, then you edit them.</p>
+            </div>
+            <button class="btn btn-ceramic btn-sm" onclick="navigateTo('studio')">← Back to Studio</button>
+          </div>
+
+          <div class="card card-pad" style="margin-bottom:18px;">
+            <button class="btn ${state.isListening ? 'btn-emerald' : 'btn-navy'} btn-lg btn-full" onclick="toggleCreateVoice()" style="margin-bottom:14px;">
+              <span>${state.isListening ? '🎙 Listening... Tap to Stop' : '🎙 Tap to Speak Job Notes (Voice-to-Quote)'}</span>
+            </button>
+
+            <label class="field-label">Shorthand Job Notes</label>
+            <textarea id="create-notes" class="textarea" placeholder="e.g. Replace 2 faulty AFCI breakers and inspect 200A panel for Marcus..." oninput="state.draft.raw_notes=this.value">${escapeHtml(d.raw_notes)}</textarea>
+
+            <div style="margin-top:12px;margin-bottom:14px;">
+              <div style="font-size:12px;font-weight:700;color:var(--slate);margin-bottom:6px;">1-Tap Sample Jobs (Test in 5 seconds):</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${samples.map((s) => `<button class="btn btn-ceramic btn-sm" style="white-space:normal;text-align:left;" onclick="state.draft.raw_notes='${s}'; runAiParse();">${s}</button>`).join('')}
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-lg btn-full" onclick="runAiParse()">Generate Itemized Quote →</button>
+          </div>
+
+          <div class="card card-pad" style="margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+              <h2 style="font-size:20px;">Itemized Quote &amp; Profit Estimator</h2>
+              <span class="badge badge-emerald">Deterministic JS Math</span>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div>
+                <label class="field-label">Customer Name</label>
+                <input class="input" value="${escapeHtml(d.customer_name)}" oninput="state.draft.customer_name=this.value" placeholder="e.g. Sarah Jenkins" />
+              </div>
+              <div>
+                <label class="field-label">Job Title</label>
+                <input class="input" value="${escapeHtml(d.job_title)}" oninput="state.draft.job_title=this.value" placeholder="e.g. Kitchen Sink Repair" />
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:16px;">
+              <div>
+                <label class="field-label">Due Date</label>
+                <input type="date" class="input mono" value="${d.due_date}" onchange="state.draft.due_date=this.value" />
+              </div>
+              <div>
+                <label class="field-label">${c.taxLabel} Rate (%)</label>
+                <input type="number" step="0.25" class="input mono" value="${d.tax_rate}" oninput="state.draft.tax_rate=Number(this.value)||0; render();" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:16px;padding:12px;background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;">
+              <div style="font-size:12px;font-weight:700;color:var(--slate);margin-bottom:8px;">Smart Trade Pricebook (1-Tap Add):</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${PRICEBOOK_ITEMS.map((pb, idx) => `
+                  <button class="btn btn-ceramic btn-sm" onclick="addPricebookItem(${idx})">+ ${pb.label} (${formatMoney(Math.round(pb.unit_price * c.rateScale))})</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+              ${d.line_items.length === 0 ? `<div style="padding:16px;text-align:center;color:var(--slate);border:1px dashed var(--border-strong);border-radius:12px;">Tap a sample job, speak notes, or add from the Pricebook above.</div>` : d.line_items.map((li, i) => `
+                <div class="line-item-row">
+                  <div>
+                    <label class="field-label">Description</label>
+                    <input class="input" value="${escapeHtml(li.description)}" oninput="state.draft.line_items[${i}].description=this.value" />
+                  </div>
+                  <div>
+                    <label class="field-label">Qty</label>
+                    <input type="number" step="0.5" class="input mono" value="${li.quantity}" oninput="state.draft.line_items[${i}].quantity=Number(this.value)||0; render();" />
+                  </div>
+                  <div>
+                    <label class="field-label">Unit Price</label>
+                    <input type="number" class="input mono" value="${li.unit_price}" oninput="state.draft.line_items[${i}].unit_price=Number(this.value)||0; render();" />
+                  </div>
+                  <div>
+                    <label class="field-label">Mat. Cost (Private)</label>
+                    <input type="number" class="input mono" value="${li.material_cost || 0}" oninput="state.draft.line_items[${i}].material_cost=Number(this.value)||0; render();" />
+                  </div>
+                  <button class="btn btn-crimson btn-sm" onclick="state.draft.line_items.splice(${i},1); render();" title="Remove">✕</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <button class="btn btn-ceramic btn-sm" onclick="state.draft.line_items.push({description:'Custom Line Item',quantity:1,unit_price:50,material_cost:0}); render();">+ Add Blank Line</button>
+
+            <div class="grid-2" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+              <div>
+                <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer;">
+                  <input type="checkbox" ${d.enable_tiers ? 'checked' : ''} onchange="state.draft.enable_tiers=this.checked; render();" />
+                  <span>Include Good / Better / Best Option Tiers</span>
+                </label>
+                <p style="font-size:12.5px;color:var(--slate);margin-top:4px;">Lets homeowners upgrade warranty &amp; preventive service in Client View.</p>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:13.5px;margin-bottom:6px;">Job-Site Before Photos (${d.photos.length})</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <label class="btn btn-ceramic btn-sm" style="cursor:pointer;">
+                    Upload Photo
+                    <input type="file" accept="image/*" class="hidden" onchange="handleDraftPhotoUpload(event)" />
+                  </label>
+                  <button class="btn btn-ceramic btn-sm" onclick="state.draft.photos.push(DEMO_BEFORE_PHOTO); render();">+ 1-Tap Demo Photo</button>
+                </div>
+                ${d.photos.length ? `<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">${d.photos.map((p, idx) => `<div style="position:relative;"><img src="${p}" style="width:76px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--border);"/><button onclick="state.draft.photos.splice(${idx},1); render();" style="position:absolute;top:-6px;right:-6px;background:var(--crimson);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;">✕</button></div>`).join('')}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+              <div style="padding:14px;background:var(--emerald-soft);border:1px solid rgba(15,118,110,0.28);border-radius:14px;">
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--emerald);">Private Profit Estimator (Hidden from Client)</div>
+                <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13.5px;">
+                  <span>Materials Cost:</span><strong class="mono">${formatMoney(fin.total_cost)}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:14.5px;color:var(--emerald);">
+                  <strong>Est. Net Profit:</strong><strong class="mono">${formatMoney(fin.net_profit)} (${fin.margin_pct}%)</strong>
+                </div>
+              </div>
+              <div style="padding:14px;background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;">
+                <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px;">
+                  <span>Subtotal:</span><span class="mono">${formatMoney(fin.subtotal)}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px;">
+                  <span>${c.taxLabel} (${d.tax_rate}%):</span><span class="mono">${formatMoney(fin.tax_amount)}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:700;border-top:1px solid var(--border);padding-top:8px;">
+                  <span>Total:</span><span class="mono">${formatMoney(fin.total)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+              <button class="btn btn-ceramic btn-lg" style="flex:1;" onclick="saveDraftQuote('draft')">Save Draft</button>
+              <button class="btn btn-primary btn-lg" style="flex:1;" onclick="saveDraftQuote('sent')">Save &amp; Share Quote →</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addPricebookItem(idx) {
+      const pb = PRICEBOOK_ITEMS[idx];
+      const c = getCountry();
+      state.draft.line_items.push({
+        description: pb.description,
+        quantity: pb.quantity,
+        unit_price: Math.round(pb.unit_price * c.rateScale),
+        material_cost: Math.round(pb.material_cost * c.rateScale)
+      });
+      render();
+    }
+
+    function runAiParse() {
+      const notes = state.draft.raw_notes || '';
+      if (!notes.trim()) { showToast('Enter or speak job notes first.', 'crimson'); return; }
+      const parsed = parseJobNotes(notes);
+      state.draft.customer_name = parsed.customer_name;
+      state.draft.job_title = parsed.job_title;
+      state.draft.line_items = parsed.line_items;
+      state.draft.option_tiers = parsed.option_tiers;
+      render();
+      showToast('Draft quote generated. Check the prices.', 'emerald');
+    }
+
+    function toggleCreateVoice() {
+      if (state.isListening && state.recognition) {
+        state.recognition.stop();
+        state.isListening = false;
+        render();
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('Browser speech recognition unavailable — type or tap a sample job.', 'crimson'); return; }
+      const rec = new SR();
+      rec.lang = getBcp47();
+      rec.interimResults = false;
+      rec.onresult = (ev) => {
+        const txt = ev.results[0][0].transcript;
+        state.draft.raw_notes = (state.draft.raw_notes ? state.draft.raw_notes + ' ' : '') + txt;
+        state.isListening = false;
+        runAiParse();
+      };
+      rec.onerror = () => { state.isListening = false; render(); };
+      rec.onend = () => { state.isListening = false; render(); };
+      state.recognition = rec;
+      state.isListening = true;
+      rec.start();
+      render();
+    }
+
+    function handleDraftPhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.draft.photos.push(reader.result); render(); };
+      reader.readAsDataURL(file);
+    }
+
+    function saveDraftQuote(status) {
+      const d = state.draft;
+      if (!d.line_items.length) { showToast('Add at least one line item.', 'crimson'); return; }
+      const c = getCountry();
+      const fin = computeFinancials(d.line_items, d.tax_rate, 0, state.profile.defaultDepositPct);
+      const id = `QH-${1044 + state.quotes.length}`;
+      const newQ = {
+        quote_id: id, doc_type: 'QUOTE', country_code: c.code, currency: c.currency,
+        customer_name: d.customer_name.trim() || 'Valued Homeowner',
+        job_title: d.job_title.trim() || 'Home Service Quote',
+        line_items: fin.line_items, tax_label: c.taxLabel, tax_rate: d.tax_rate,
+        enable_tiers: d.enable_tiers, option_tiers: d.option_tiers, selected_tier_id: 'good',
+        photos: d.photos || [], subtotal: fin.subtotal, tax_amount: fin.tax_amount, total: fin.total,
+        total_cost: fin.total_cost, net_profit: fin.net_profit, margin_pct: fin.margin_pct,
+        deposit_pct: state.profile.defaultDepositPct || 30, deposit_amount: fin.deposit_amount, balance_due: fin.balance_due,
+        terms: d.terms, status, due_date: d.due_date, created_date: offsetDateISO(0),
+        approved_by: null, approved_at: null, signature_data: null
+      };
+      state.quotes.unshift(newQ);
+      saveAll();
+      showToast(`Quote ${id} saved!`, 'emerald');
+      navigateTo('detail', id);
+    }
+
+    /* =========================================================================
+       8. PAGE 4: QUOTE DETAIL & HOMEOWNER CLIENT PORTAL (#quote/:id)
+       ========================================================================= */
+    function getActiveQuote() {
+      if (state.statelessPortal && state.statelessQuote) return state.statelessQuote;
+      return state.quotes.find((q) => q.quote_id === state.activeQuoteId) || state.quotes[0];
+    }
+
+    function renderDetailPage() {
+      const q = getActiveQuote();
+      if (!q) return `<div class="container" style="padding:40px;">Quote not found.</div>`;
+      const isClient = state.statelessPortal || state.clientPreviewMode;
+      const ov = isOverdue(q);
+      const tier = (q.option_tiers || []).find((x) => x.id === q.selected_tier_id) || { price_delta: 0 };
+      const fin = computeFinancials(q.line_items, q.tax_rate, q.enable_tiers ? tier.price_delta : 0, q.deposit_pct || 30);
+      const shareUrl = buildShareableClientUrl(q);
+      const reminderMsg = getT().reminderTpl(q, formatMoney(fin.total, q.currency), shareUrl);
+      const brandName = q.companyName || state.profile.companyName;
+      const brandLic = q.licenseNo || state.profile.licenseNo;
+      const payHandle = q.paymentHandle || state.profile.paymentHandle;
+
+      return `
+        <div class="container-narrow" style="padding-top:26px;padding-bottom:48px;">
+          <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+            ${state.statelessPortal ? `
+              <span class="badge badge-emerald">Secure Homeowner Approval Portal</span>
+            ` : `
+              <button class="btn btn-ceramic btn-sm" onclick="navigateTo('studio')">← Back to Studio</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn ${isClient ? 'btn-navy' : 'btn-ceramic'} btn-sm" onclick="state.clientPreviewMode=!state.clientPreviewMode; render();">
+                  ${isClient ? 'Exit Client Preview' : '👁 Preview as Client'}
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="copyText('${shareUrl.replace(/'/g, "\\'")}', 'Stateless Client Approval Link copied!')">Copy Approval Link</button>
+                <button class="btn btn-ceramic btn-sm" onclick="window.print()">Print / PDF</button>
+              </div>
+            `}
+          </div>
+
+          ${!isClient && ov ? `
+            <div class="card card-pad no-print" style="margin-bottom:18px;border-color:rgba(220,38,38,0.45);background:var(--crimson-soft);">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                  <span class="badge badge-crimson">OVERDUE BY ${daysOverdue(q)} DAYS</span>
+                  <div style="font-weight:700;font-size:15px;margin-top:6px;">Payment follow-up ready for ${escapeHtml(q.customer_name)}</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" onclick="copyText(decodeURIComponent('${encodeURIComponent(reminderMsg).replace(/'/g, '%27')}'), 'WhatsApp / SMS reminder copied!')">Copy WhatsApp / SMS Reminder</button>
+                  <a class="btn btn-emerald btn-sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(reminderMsg)}">Open in WhatsApp</a>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="card card-pad-lg">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:18px;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                ${!state.statelessPortal && state.profile.logoDataUrl ? `<img src="${state.profile.logoDataUrl}" style="width:48px;height:48px;object-fit:cover;border-radius:12px;border:1px solid var(--border);" />` : `<div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>`}
+                <div>
+                  <div style="font-family:var(--font-display);font-weight:700;font-size:20px;">${escapeHtml(brandName)}</div>
+                  <div class="mono" style="font-size:12px;color:var(--slate);">${escapeHtml(brandLic)} · ${escapeHtml(state.statelessPortal ? q.phone : state.profile.phone)}</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <span class="badge ${q.doc_type === 'INVOICE' ? 'badge-terracotta' : 'badge-navy'}">${q.doc_type}</span>
+                <div class="mono" style="font-size:20px;font-weight:700;margin-top:4px;">${q.quote_id}</div>
+                <div class="mono" style="font-size:12px;color:var(--slate);">Due: ${q.due_date}</div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--slate);">Prepared For</div>
+                <div style="font-size:20px;font-weight:700;">${escapeHtml(q.customer_name)}</div>
+                <div style="font-size:14px;color:var(--slate);">${escapeHtml(q.job_title)}</div>
+              </div>
+              <span class="badge ${q.status === 'paid' || q.status === 'approved' ? 'badge-emerald' : ov ? 'badge-crimson' : 'badge-cobalt'}" style="font-size:13px;padding:6px 14px;">
+                STATUS: ${q.status.toUpperCase()}
+              </span>
+            </div>
+
+            ${(q.photos || []).length ? `
+              <div style="margin-bottom:18px;">
+                <div class="field-label">Job-Site Before Photos</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  ${q.photos.map((p) => `<img src="${p}" style="width:140px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--border);" alt="Job-site photo" />`).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${q.enable_tiers && (q.option_tiers || []).length ? `
+              <div style="margin-bottom:18px;">
+                <div class="field-label">Select Service Option Tier</div>
+                <div class="grid-3">
+                  ${q.option_tiers.map((opt) => {
+                    const sel = q.selected_tier_id === opt.id;
+                    return `
+                      <div onclick="selectQuoteTier('${opt.id}')" style="cursor:pointer;padding:13px;border-radius:14px;border:2px solid ${sel ? 'var(--terracotta)' : 'var(--border)'};background:${sel ? 'var(--terracotta-soft)' : 'var(--surface-soft)'};">
+                        <div style="font-weight:700;font-size:13.5px;">${escapeHtml(opt.name)}</div>
+                        <div style="font-size:12px;color:var(--slate);margin:4px 0 8px;">${escapeHtml(opt.desc)}</div>
+                        <div class="mono" style="font-weight:700;font-size:13px;color:var(--terracotta);">${opt.price_delta > 0 ? '+' + formatMoney(opt.price_delta, q.currency) : 'Included'}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="table-wrap" style="margin-bottom:18px;">
+              <table>
+                <thead>
+                  <tr><th>Description</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Total</th></tr>
+                </thead>
+                <tbody>
+                  ${fin.line_items.map((li) => `
+                    <tr>
+                      <td>${escapeHtml(li.description)}</td>
+                      <td class="mono" style="text-align:right;">${li.quantity}</td>
+                      <td class="mono" style="text-align:right;">${formatMoney(li.unit_price, q.currency)}</td>
+                      <td class="mono" style="text-align:right;font-weight:700;">${formatMoney(li.line_total, q.currency)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2" style="align-items:start;">
+              <div style="display:flex;gap:14px;align-items:center;padding:14px;background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;flex-wrap:wrap;">
+                <div style="min-width:140px;flex:1;">
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--emerald);">Payment Details</div>
+                  <div style="font-weight:700;font-size:14px;margin-top:2px;">Pay to (Zelle / UPI / Pay)</div>
+                  <div class="mono" style="font-size:12px;color:var(--slate);margin-top:4px;word-break:break-all;">${escapeHtml(payHandle)}</div>
+                </div>
+              </div>
+
+              <div style="padding:16px;background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;">
+                <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;">
+                  <span>Subtotal:</span><span class="mono">${formatMoney(fin.subtotal, q.currency)}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;">
+                  <span>${q.tax_label} (${q.tax_rate}%):</span><span class="mono">${formatMoney(fin.tax_amount, q.currency)}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:21px;font-weight:700;border-top:1px solid var(--border);padding-top:10px;">
+                  <span>Grand Total:</span><span class="mono">${formatMoney(fin.total, q.currency)}</span>
+                </div>
+                ${q.doc_type === 'INVOICE' ? `
+                  <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-strong);font-size:13px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;color:var(--terracotta);font-weight:700;gap:8px;">
+                      <span>Upfront Deposit (${q.deposit_pct}%):</span><span class="mono">${formatMoney(fin.deposit_amount, q.currency)}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;color:var(--slate);margin-top:3px;">
+                      <span>Balance on Completion:</span><span class="mono">${formatMoney(fin.balance_due, q.currency)}</span>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            ${q.approved_by ? `
+              <div style="margin-top:18px;padding:14px 16px;background:var(--emerald-soft);border:1px solid rgba(15,118,110,0.35);border-radius:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                  <span class="badge badge-emerald">✓ VERIFIED CLIENT APPROVAL</span>
+                  <div style="font-weight:700;margin-top:6px;">Approved by ${escapeHtml(q.approved_by)} on ${q.approved_at}</div>
+                </div>
+                ${q.signature_data ? `<img src="${q.signature_data}" style="height:56px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:4px;" />` : ''}
+              </div>
+            ` : ''}
+
+            ${state.statelessPortal && q.status === 'approved' ? (() => {
+              const tierName = (q.enable_tiers && tier.name) ? `, option: ${tier.name}` : '';
+              const msg = `I approve ${q.doc_type} ${q.quote_id} (${q.job_title}) for ${formatMoney(fin.total, q.currency)}${tierName}. Signed: ${q.approved_by}`;
+              return `
+              <div class="no-print" style="margin-top:18px;padding:16px;border:2px solid var(--emerald);border-radius:14px;">
+                <div style="font-weight:700;margin-bottom:10px;">One more step: send your approval to ${escapeHtml(brandName)}.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a class="btn btn-emerald" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">Send by WhatsApp</a>
+                  <a class="btn btn-ceramic" href="mailto:${encodeURIComponent(q.email || '')}?subject=${encodeURIComponent('Approved: ' + q.quote_id)}&body=${encodeURIComponent(msg)}">Send by Email</a>
+                </div>
+              </div>`;
+            })() : ''}
+
+            ${isClient && q.status !== 'approved' && q.status !== 'paid' ? `
+              <div class="no-print" style="margin-top:22px;padding:18px;background:var(--surface-soft);border:1.5px solid var(--navy);border-radius:16px;">
+                <h3 style="font-size:18px;margin-bottom:6px;">Approve &amp; Sign Below</h3>
+                <p style="font-size:13px;color:var(--slate);margin-bottom:12px;">Sign with your finger or mouse to authorize ${escapeHtml(brandName)} to proceed.</p>
+                <div style="margin-bottom:12px;">
+                  <label class="field-label">Your Full Name</label>
+                  <input id="client-approve-name" class="input" value="${escapeHtml(q.customer_name)}" />
+                </div>
+                <canvas id="sig-canvas" class="sig-canvas"></canvas>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap;">
+                  <button class="btn btn-ceramic btn-sm" onclick="clearSignaturePad()">Clear Signature</button>
+                  <button class="btn btn-emerald btn-lg" onclick="approveQuoteWithSignature()">✓ Approve &amp; Sign Quote</button>
+                </div>
+              </div>
+            ` : ''}
+
+            ${!isClient ? `
+              <div class="no-print" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                ${q.status === 'draft' ? `<button class="btn btn-navy" onclick="updateQuoteStatus('${q.quote_id}','sent')">Mark as Sent</button>` : ''}
+                ${q.doc_type === 'QUOTE' ? `<button class="btn btn-primary" onclick="convertToInvoice('${q.quote_id}')">Convert to Invoice (INV)</button>` : ''}
+                ${q.status !== 'paid' ? `<button class="btn btn-emerald" onclick="updateQuoteStatus('${q.quote_id}','paid')">✓ Mark as Paid</button>` : ''}
+                <button class="btn btn-ceramic" onclick="copyText(decodeURIComponent('${encodeURIComponent(reminderMsg).replace(/'/g, '%27')}'), 'Payment reminder copied!')">Copy Reminder</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectQuoteTier(tierId) {
+      const q = getActiveQuote();
+      if (!q) return;
+      q.selected_tier_id = tierId;
+      const tier = (q.option_tiers || []).find((x) => x.id === tierId) || { price_delta: 0 };
+      const fin = computeFinancials(q.line_items, q.tax_rate, tier.price_delta, q.deposit_pct || 30);
+      q.subtotal = fin.subtotal; q.tax_amount = fin.tax_amount; q.total = fin.total;
+      q.deposit_amount = fin.deposit_amount; q.balance_due = fin.balance_due;
+      if (!state.statelessPortal) saveAll();
+      render();
+    }
+
+    function updateQuoteStatus(id, status) {
+      const q = state.quotes.find((x) => x.quote_id === id);
+      if (!q) return;
+      q.status = status;
+      saveAll();
+      render();
+      showToast(`Quote ${id} marked as ${status.toUpperCase()}`, 'emerald');
+    }
+
+    function convertToInvoice(id) {
+      const q = state.quotes.find((x) => x.quote_id === id);
+      if (!q) return;
+      q.doc_type = 'INVOICE';
+      q.quote_id = q.quote_id.replace(/^QH-/, 'INV-');
+      state.activeQuoteId = q.quote_id;
+      saveAll();
+      render();
+      showToast(`Converted to Invoice ${q.quote_id} with ${q.deposit_pct}% deposit!`, 'emerald');
+    }
+
+    let sigCtx = null, sigDrawing = false, sigHasInk = false;
+    function initSignaturePad() {
+      const canvas = document.getElementById('sig-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 500;
+      canvas.height = 160;
+      sigCtx = canvas.getContext('2d');
+      sigCtx.strokeStyle = '#0F2537';
+      sigCtx.lineWidth = 2.6;
+      sigCtx.lineCap = 'round';
+      sigHasInk = false;
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      };
+      const start = (e) => { e.preventDefault(); sigDrawing = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
+      const move = (e) => { if (!sigDrawing) return; e.preventDefault(); sigHasInk = true; const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
+      const end = () => { sigDrawing = false; };
+
+      canvas.onmousedown = start; canvas.onmousemove = move; window.onmouseup = end;
+      canvas.ontouchstart = start; canvas.ontouchmove = move; canvas.ontouchend = end;
+    }
+
+    function clearSignaturePad() {
+      const canvas = document.getElementById('sig-canvas');
+      if (canvas && sigCtx) { sigCtx.clearRect(0, 0, canvas.width, canvas.height); sigHasInk = false; }
+    }
+
+    function approveQuoteWithSignature() {
+      const q = getActiveQuote();
+      const nameInput = document.getElementById('client-approve-name');
+      const signer = (nameInput ? nameInput.value.trim() : '') || q.customer_name;
+      const canvas = document.getElementById('sig-canvas');
+      q.status = 'approved';
+      q.approved_by = signer;
+      q.approved_at = offsetDateISO(0);
+      if (canvas && sigHasInk) q.signature_data = canvas.toDataURL('image/png');
+
+      const alertObj = {
+        id: `AL-${903 + state.alerts.length}`,
+        to: state.profile.notificationEmail,
+        subject: `[QuoteHawk APPROVED] ${signer} signed ${q.quote_id} (${formatMoney(q.total, q.currency)})`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        customer_name: signer, customer_email: '', quote_id: q.quote_id,
+        summary: `${signer} approved and e-signed ${q.quote_id} for ${formatMoney(q.total, q.currency)}. Ready to convert to Invoice.`,
+        status: 'Logged in Outbox'
+      };
+      state.alerts.unshift(alertObj);
+      if (!state.statelessPortal) saveAll();
+      dispatchWebhook(null, q, alertObj);
+      render();
+      showToast(state.statelessPortal ? 'Signed. Now send your confirmation below.' : 'Quote approved & signed.', 'emerald');
+    }
+
+    /* =========================================================================
+       9. DREAMY FULL-SCREEN MAYA CONCIERGE SANCTUARY
+       ========================================================================= */
+    function toggleMayaMinimized() {
+      state.mayaMinimized = !state.mayaMinimized;
+      document.getElementById('maya-launcher-expanded').classList.toggle('hidden', state.mayaMinimized);
+      document.getElementById('maya-launcher-mini').classList.toggle('hidden', !state.mayaMinimized);
+      document.getElementById('maya-min-btn').classList.toggle('hidden', state.mayaMinimized);
+    }
+
+    function openMayaSanctuary() {
+      state.mayaOpen = true;
+      if (!state.mayaMessages.length) resetMaya();
+      const overlay = document.getElementById('maya-sanctuary');
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      renderMayaSanctuary();
+      updateChrome();
+    }
+
+    function closeMayaSanctuary() {
+      state.mayaOpen = false;
+      if (state.mayaListening && state.recognition) { try { state.recognition.stop(); } catch {} state.mayaListening = false; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
+      const overlay = document.getElementById('maya-sanctuary');
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      updateChrome();
+    }
+
+    function resetMaya() {
+      state.mayaStep = 0;
+      state.mayaData = { name: '', need: '', scope: '', location: '', email: '', phone: '' };
+      state.mayaStartTime = Date.now();
+      state.mayaResult = null;
+      state.mayaSimulating = false;
+      state.mayaListening = false;
+      state.mayaSpeaking = false;
+      state.mayaMessages = [{
+        sender: 'bot',
+        text: `Hi! I'm Maya ✨ Welcome to ${state.profile.companyName}. I'll build your itemized quote in under 60 seconds! First, what's your name?`
+      }];
+    }
+
+    function speakMaya(text) {
+      if (state.mayaMuted || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = getBcp47();
+        u.onstart = () => { state.mayaSpeaking = true; updateMayaPresenceRings(); };
+        u.onend = () => { state.mayaSpeaking = false; updateMayaPresenceRings(); };
+        u.onerror = () => { state.mayaSpeaking = false; updateMayaPresenceRings(); };
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function updateMayaPresenceRings() {
+      const stage = document.getElementById('maya-halo-stage');
+      const status = document.getElementById('maya-live-status');
+      if (stage) {
+        stage.classList.toggle('active', state.mayaSpeaking || state.mayaListening);
+        stage.classList.toggle('listening', state.mayaListening);
+      }
+      if (status) {
+        status.textContent = state.mayaListening ? 'Listening to you...' : state.mayaSpeaking ? 'Maya is speaking...' : 'Online & ready';
+      }
+    }
+
+    function scrollMayaChatBottom() {
+      setTimeout(() => {
+        const box = document.getElementById('maya-chat-box');
+        if (box) box.scrollTop = box.scrollHeight;
+      }, 30);
+    }
+
+    function renderMayaProgressCard() {
+      const d = state.mayaData;
+      const step = state.mayaStep;
+      const estParsed = d.need ? parseJobNotes(`${d.need} ${d.scope}`) : null;
+      const c = getCountry();
+      const estFin = estParsed ? computeFinancials(estParsed.line_items, c.taxRate, 0, 30) : null;
+
+      return `
+        <div class="card card-pad" style="margin-top:14px;text-align:left;background:rgba(255,255,255,0.78);backdrop-filter:blur(12px);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="badge badge-navy">Live Estimate in Progress</span>
+            <span class="mono" style="font-size:11.5px;color:var(--slate);">${Math.min(step, 4)}/4 Steps</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;">
+            <div style="padding:7px 10px;border-radius:10px;background:#fff;border:1px solid var(--border);">
+              <div style="font-size:10px;font-weight:700;color:var(--slate);text-transform:uppercase;">1. Customer Name</div>
+              <div style="font-weight:600;margin-top:1px;">${d.name ? escapeHtml(d.name) : '<span style="color:var(--muted);">Waiting...</span>'}</div>
+            </div>
+            <div style="padding:7px 10px;border-radius:10px;background:#fff;border:1px solid var(--border);">
+              <div style="font-size:10px;font-weight:700;color:var(--slate);text-transform:uppercase;">2. Trade &amp; Problem</div>
+              <div style="font-weight:600;margin-top:1px;">${d.need ? escapeHtml(d.need) : '<span style="color:var(--muted);">Pending...</span>'}</div>
+            </div>
+            <div style="padding:7px 10px;border-radius:10px;background:#fff;border:1px solid var(--border);">
+              <div style="font-size:10px;font-weight:700;color:var(--slate);text-transform:uppercase;">3. Job Details</div>
+              <div style="font-weight:600;margin-top:1px;">${d.scope ? escapeHtml(d.scope) : '<span style="color:var(--muted);">Pending...</span>'}</div>
+            </div>
+            <div style="padding:7px 10px;border-radius:10px;background:#fff;border:1px solid var(--border);">
+              <div style="font-size:10px;font-weight:700;color:var(--slate);text-transform:uppercase;">4. Location / Urgency</div>
+              <div style="font-weight:600;margin-top:1px;">${d.location ? escapeHtml(d.location) : '<span style="color:var(--muted);">Pending...</span>'}</div>
+            </div>
+          </div>
+          ${estFin ? `
+            <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-strong);display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;color:var(--slate);">Live Est. Total</span>
+              <span class="mono" style="font-size:18px;font-weight:700;color:var(--terracotta);">${formatMoney(estFin.total)}</span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderIntakeResult(res) {
+      const isSpam = res.order.verdict === 'BOT / SPAM';
+      if (isSpam) {
+        return `
+          <div style="padding:18px;background:var(--crimson-soft);border-top:1px solid rgba(220,38,38,0.3);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <span class="badge badge-crimson">🛡 BOT / SPAM BLOCKED (${res.order.risk_score}/100)</span>
+              <span class="mono" style="font-size:12px;color:var(--crimson);font-weight:700;">Contractor Email Suppressed</span>
+            </div>
+            <p style="font-size:13.5px;margin-bottom:12px;">Detected: <strong>${res.order.signals.join(' · ')}</strong>. Logged to Orders &amp; Spam Shield.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-navy btn-sm" onclick="closeMayaSanctuary(); state.studioTab='orders'; state.orderFilter='spam'; navigateTo('studio');">View in Spam Shield</button>
+              <button class="btn btn-ceramic btn-sm" onclick="resetMaya(); state.formResult=null; renderMayaSanctuary();">Start New Chat</button>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div style="padding:18px;background:var(--emerald-soft);border-top:1px solid rgba(15,118,110,0.3);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <span class="badge badge-emerald">✓ REAL JOB VERIFIED (${res.order.risk_score}/100)</span>
+            <span class="mono" style="font-size:12px;color:var(--emerald);font-weight:700;">${state.profile.webhookUrl ? 'Sent to your webhook' : 'Saved in Alerts (no email sent)'}</span>
+          </div>
+          <div style="padding:14px;background:#FFFFFF;border:1px solid var(--border);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <div class="mono" style="font-size:12px;color:var(--terracotta);font-weight:700;">${res.quote.quote_id} · ${res.order.order_id}</div>
+              <div style="font-weight:700;font-size:16px;">${escapeHtml(res.quote.customer_name)} — ${escapeHtml(res.quote.job_title)}</div>
+            </div>
+            <div class="mono" style="font-size:22px;font-weight:700;">${formatMoney(res.quote.total, res.quote.currency)}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="closeMayaSanctuary(); navigateTo('detail','${res.quote.quote_id}')">Open &amp; Approve Your Quote →</button>
+            <button class="btn btn-navy btn-sm" onclick="closeMayaSanctuary(); openAlertsDrawer()">Inspect Email Alert</button>
+            <button class="btn btn-ceramic btn-sm" onclick="closeMayaSanctuary(); state.studioTab='orders'; state.orderFilter='real'; navigateTo('studio');">View in Orders Sheet</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMayaSanctuary() {
+      const container = document.getElementById('maya-sanctuary-body');
+      if (!container) return;
+      if (!state.mayaMessages.length) resetMaya();
+      const statusText = state.mayaListening ? 'Listening to you...' : state.mayaSpeaking ? 'Maya is speaking...' : 'Online & ready';
+
+      const quickChips = state.mayaStep === 0
+        ? ['Daniel Brooks', 'Sarah Jenkins', 'Marcus Rivera']
+        : state.mayaStep === 1
+          ? ['HVAC — AC not cooling', 'Plumbing — Kitchen sink leak', 'Electrical — Breaker panel', 'Painting — 2-room repaint']
+          : state.mayaStep === 2
+            ? ['3-ton unit needs gas refill & coil clean', 'Replace brass shutoff valve & P-trap', 'Swap 3 faulty AFCI breakers']
+            : ['Tomorrow morning, daniel@gmail.com', 'Urgent today, sarah@gmail.com'];
+
+      container.innerHTML = `
+        <div class="sanctuary-topbar">
+          <button class="btn btn-ceramic btn-sm" onclick="closeMayaSanctuary()">← Return to Website</button>
+          <div class="tab-bar" style="background:rgba(255,255,255,0.75);">
+            <button class="tab-btn ${state.mayaTab === 'chat' ? 'active' : ''}" onclick="state.mayaTab='chat'; renderMayaSanctuary();">
+              <span>Maya Sanctuary (Voice &amp; Chat)</span>
+            </button>
+            <button class="tab-btn ${state.mayaTab === 'form' ? 'active' : ''}" onclick="state.mayaTab='form'; state.formStartTime=Date.now(); state.formResult=null; renderMayaSanctuary();">
+              <span>Quick Request Form</span>
+            </button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-emerald btn-sm" onclick="simulateRealCustomer()">▶ Simulate Real Customer</button>
+            <button class="btn btn-crimson btn-sm" onclick="simulateSpamBot()">🛡 Simulate Spam Bot</button>
+            <button class="btn btn-ceramic btn-sm" onclick="resetMaya(); state.formResult=null; renderMayaSanctuary();">New Chat</button>
+          </div>
+        </div>
+
+        ${state.mayaTab === 'form' ? `
+          <div class="container-narrow" style="padding:0;margin-top:8px;">
+            <div class="card card-pad-lg" style="background:rgba(255,255,255,0.9);backdrop-filter:blur(16px);">
+              <h2 style="font-size:22px;margin-bottom:6px;">Quick Service Request Form</h2>
+              <p style="font-size:14px;color:var(--slate);margin-bottom:18px;">Protected by QuoteHawk Spam Shield. Verified requests generate an instant quote.</p>
+              ${state.formResult ? renderIntakeResult(state.formResult) : `
+                <form onsubmit="submitQuickForm(event)" style="display:flex;flex-direction:column;gap:14px;">
+                  <div class="hidden"><input id="hp-website" type="text" tabindex="-1" autocomplete="off" /></div>
+                  <div class="grid-2">
+                    <div><label class="field-label">Full Name *</label><input id="qf-name" class="input" required placeholder="Jordan Smith" /></div>
+                    <div><label class="field-label">Email *</label><input id="qf-email" type="email" class="input" required placeholder="jordan@gmail.com" /></div>
+                  </div>
+                  <div><label class="field-label">Phone *</label><input id="qf-phone" class="input mono" required placeholder="(555) 234-5678" /></div>
+                  <div><label class="field-label">Job Details *</label><textarea id="qf-details" class="textarea" required placeholder="Describe your repair or installation request..."></textarea></div>
+                  <button type="submit" class="btn btn-primary btn-lg">Submit Request &amp; Generate Instant Quote</button>
+                </form>
+              `}
+            </div>
+          </div>
+        ` : `
+          <div class="maya-mobile-bar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:46px;height:64px;flex-shrink:0;">${getStandingMayaSvg('mob-m')}</div>
+              <div>
+                <div style="font-weight:700;font-size:15px;">Maya ✨ Concierge</div>
+                <div style="font-size:11.5px;color:var(--emerald);font-weight:700;">${statusText}</div>
+              </div>
+            </div>
+            <button class="btn btn-ceramic btn-sm" onclick="state.mayaMobileProgressOpen=!state.mayaMobileProgressOpen; renderMayaSanctuary();">
+              ${state.mayaMobileProgressOpen ? 'Hide Estimate' : `Estimate (${Math.min(state.mayaStep, 4)}/4)`}
+            </button>
+          </div>
+          ${state.mayaMobileProgressOpen ? `<div class="maya-mobile-bar" style="display:block;padding:0;background:transparent;border:none;box-shadow:none;">${renderMayaProgressCard()}</div>` : ''}
+
+          <div class="sanctuary-grid">
+            <div class="maya-desktop-sidebar">
+              <div class="maya-pedestal-card">
+                <div id="maya-halo-stage" class="maya-halo-stage ${state.mayaSpeaking || state.mayaListening ? 'active' : ''} ${state.mayaListening ? 'listening' : ''}">
+                  <div class="maya-halo-ripple"></div>
+                  <div class="maya-acoustic-ring"></div>
+                  <div class="maya-acoustic-ring r2"></div>
+                  <div class="maya-stage-figure">${getStandingMayaSvg('stage-m')}</div>
+                </div>
+                <h2 style="font-size:22px;">Maya</h2>
+                <div style="font-size:13px;color:var(--slate);margin-top:2px;">Personal Quote Concierge</div>
+                <div style="margin-top:10px;">
+                  <span id="maya-live-status" class="badge badge-emerald">${statusText}</span>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
+                  <button class="btn ${state.mayaInputMode === 'voice' ? 'btn-navy' : 'btn-ceramic'} btn-sm" onclick="state.mayaInputMode='voice'; renderMayaSanctuary();">🎙 Voice</button>
+                  <button class="btn ${state.mayaInputMode === 'text' ? 'btn-navy' : 'btn-ceramic'} btn-sm" onclick="state.mayaInputMode='text'; renderMayaSanctuary();">💬 Text</button>
+                  <button class="btn btn-ceramic btn-sm" onclick="state.mayaMuted=!state.mayaMuted; renderMayaSanctuary();">${state.mayaMuted ? '🔇' : '🔊'}</button>
+                </div>
+              </div>
+              ${renderMayaProgressCard()}
+            </div>
+
+            <div class="maya-chat-panel">
+              <div class="maya-chat-header">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="pulse-dot" style="margin:0;"></span>
+                  <strong style="font-size:14.5px;">Live Sanctuary Session with Maya</strong>
+                </div>
+                <span class="mono" style="font-size:11.5px;color:var(--slate);">Bot &amp; Spam Shield Active</span>
+              </div>
+
+              <div id="maya-chat-box" class="chat-box">
+                ${state.mayaMessages.map((m) => `
+                  <div class="chat-row ${m.sender}">
+                    ${m.sender === 'bot' ? `<img src="${MAYA_FALLBACK_SVG}" class="chat-avatar-sm" alt="Maya" />` : ''}
+                    <div class="chat-msg ${m.sender}">
+                      <div class="mono" style="font-size:10px;text-transform:uppercase;opacity:0.72;margin-bottom:3px;">${m.sender === 'bot' ? 'Maya' : 'You'}</div>
+                      <div>${escapeHtml(m.text)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${state.mayaResult ? renderIntakeResult(state.mayaResult) : `
+                <div class="quick-chips-bar">
+                  ${quickChips.map((chip) => `<button class="quick-chip" onclick="processMayaReply('${chip.replace(/'/g, "\\'")}')">${chip}</button>`).join('')}
+                </div>
+                <div class="maya-composer">
+                  <button class="btn ${state.mayaListening ? 'btn-emerald' : 'btn-primary'}" onclick="toggleMayaMic()" title="Tap to Speak" style="padding:0 14px;">
+                    ${state.mayaListening ? '🎙 Stop' : '🎙 Speak'}
+                  </button>
+                  <input id="maya-input" class="input" placeholder="${state.mayaListening ? 'Listening to you...' : 'Type your reply or tap Speak...'}" onkeydown="if(event.key==='Enter') sendMayaInput()" />
+                  <button class="btn btn-navy" onclick="sendMayaInput()">Send</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `}
+      `;
+      scrollMayaChatBottom();
+    }
+
+    function toggleMayaMic() {
+      if (state.mayaListening && state.recognition) {
+        state.recognition.stop();
+        state.mayaListening = false;
+        renderMayaSanctuary();
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('Voice mic unavailable in this browser — type or tap a quick chip.', 'crimson'); return; }
+      const rec = new SR();
+      rec.lang = getBcp47();
+      rec.onresult = (ev) => { state.mayaListening = false; processMayaReply(ev.results[0][0].transcript); };
+      rec.onerror = () => { state.mayaListening = false; renderMayaSanctuary(); };
+      rec.onend = () => { state.mayaListening = false; renderMayaSanctuary(); };
+      state.recognition = rec;
+      state.mayaListening = true;
+      rec.start();
+      renderMayaSanctuary();
+    }
+
+    function sendMayaInput() {
+      const el = document.getElementById('maya-input');
+      if (!el || !el.value.trim()) return;
+      const v = el.value.trim();
+      el.value = '';
+      processMayaReply(v);
+    }
+
+    async function processMayaReply(text, overrideSecs = null, overrideHp = '') {
+      if (state.mayaStep >= 4) return;
+      state.mayaMessages.push({ sender: 'user', text });
+
+      if (state.mayaStep === 0) {
+        state.mayaData.name = text.trim();
+        state.mayaStep = 1;
+        const r = `Nice to meet you, ${state.mayaData.name}! What trade or issue can we help you with today?`;
+        state.mayaMessages.push({ sender: 'bot', text: r });
+        speakMaya(r);
+        renderMayaSanctuary();
+        return;
+      }
+      if (state.mayaStep === 1) {
+        state.mayaData.need = text.trim();
+        state.mayaStep = 2;
+        const r = `Got it — "${state.mayaData.need}". Could you share a few quick job details so I can itemize parts and labor accurately?`;
+        state.mayaMessages.push({ sender: 'bot', text: r });
+        speakMaya(r);
+        renderMayaSanctuary();
+        return;
+      }
+      if (state.mayaStep === 2) {
+        state.mayaData.scope = text.trim();
+        state.mayaStep = 3;
+        const r = `Almost done! What's your location or preferred timing, plus an email so we can send your quote link?`;
+        state.mayaMessages.push({ sender: 'bot', text: r });
+        speakMaya(r);
+        renderMayaSanctuary();
+        return;
+      }
+      if (state.mayaStep === 3) {
+        state.mayaData.location = text.trim();
+        const emailM = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+        const phoneM = text.match(/(?:\+?\d[\d\s\-()]{7,}\d)/);
+        state.mayaStep = 4;
+        const secs = overrideSecs !== null ? overrideSecs : Math.max(4, (Date.now() - state.mayaStartTime) / 1000);
+        const res = await completeIncomingLead({
+          source: 'Maya Concierge',
+          name: state.mayaData.name || 'Homeowner',
+          email: emailM ? emailM[0] : 'client@example.com',
+          phone: phoneM ? phoneM[0] : '(555) 201-8840',
+          jobText: `${state.mayaData.need}. ${state.mayaData.scope} (${state.mayaData.location})`,
+          fillSeconds: secs,
+          honeypot: overrideHp
+        });
+        state.mayaResult = res;
+        const msg = res.order.verdict === 'BOT / SPAM'
+          ? `Our Spam Shield flagged this submission (${res.order.risk_score}/100), so no contractor email was sent.`
+          : `All set, ${state.mayaData.name}! I've created quote ${res.quote.quote_id} for ${formatMoney(res.quote.total, res.quote.currency)} and saved it in Alerts.`;
+        state.mayaMessages.push({ sender: 'bot', text: msg });
+        speakMaya(msg);
+        renderMayaSanctuary();
+        render();
+      }
+    }
+
+    async function completeIncomingLead({ source, name, email, phone, jobText, fillSeconds, honeypot }) {
+      const shield = evaluateSpamShield({ name, email, phone, message: jobText, fillSeconds, honeypot });
+      const c = getCountry();
+      let quote = null, alertObj = null;
+
+      if (shield.verdict !== 'BOT / SPAM') {
+        const parsed = parseJobNotes(`${jobText} for ${name}`);
+        const fin = computeFinancials(parsed.line_items, c.taxRate, 0, state.profile.defaultDepositPct);
+        quote = {
+          quote_id: `QH-${1044 + state.quotes.length}`,
+          doc_type: 'QUOTE', country_code: c.code, currency: c.currency,
+          customer_name: name, job_title: parsed.job_title,
+          line_items: fin.line_items, tax_label: c.taxLabel, tax_rate: c.taxRate,
+          enable_tiers: true, option_tiers: parsed.option_tiers, selected_tier_id: 'good',
+          photos: [], subtotal: fin.subtotal, tax_amount: fin.tax_amount, total: fin.total,
+          total_cost: fin.total_cost, net_profit: fin.net_profit, margin_pct: fin.margin_pct,
+          deposit_pct: state.profile.defaultDepositPct || 30, deposit_amount: fin.deposit_amount, balance_due: fin.balance_due,
+          terms: parsed.terms, status: 'sent', due_date: offsetDateISO(7), created_date: offsetDateISO(0),
+          approved_by: null, approved_at: null, signature_data: null
+        };
+        state.quotes.unshift(quote);
+      }
+
+      const order = {
+        order_id: `ORD-${505 + state.orders.length}`,
+        quote_id: quote ? quote.quote_id : null,
+        source, customer_name: name, customer_email: email, customer_phone: phone,
+        job_request: jobText, fill_seconds: Number(fillSeconds.toFixed(1)),
+        risk_score: shield.score, verdict: shield.verdict, signals: shield.signals,
+        estimated_value: quote ? quote.total : 0, currency: c.currency,
+        email_status: shield.verdict === 'BOT / SPAM' ? 'Suppressed — Spam Blocked' : (state.profile.webhookUrl ? 'Sent to webhook (unconfirmed)' : 'Not emailed'),
+        created_at: offsetDateISO(0)
+      };
+      state.orders.unshift(order);
+
+      if (shield.verdict === 'REAL JOB' && quote) {
+        alertObj = {
+          id: `AL-${903 + state.alerts.length}`,
+          to: state.profile.notificationEmail,
+          subject: `[QuoteHawk REAL JOB] ${name} — ${quote.job_title} (${formatMoney(quote.total, quote.currency)})`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          customer_name: name, customer_email: email, quote_id: quote.quote_id,
+          summary: `${source} verified real job (Risk ${shield.score}/100). Auto-created ${quote.quote_id}.`,
+          status: state.profile.webhookUrl ? 'Dispatched to Webhook' : 'Logged in Outbox'
+        };
+        state.alerts.unshift(alertObj);
+        showToast('New job saved in Alerts.', 'emerald');
+      } else {
+        showToast(`Spam Shield blocked bot (${shield.score}/100)!`, 'crimson');
+      }
+
+      saveAll();
+      await dispatchWebhook(order, quote, alertObj);
+      return { order, quote, alertObj };
+    }
+
+    function simulateRealCustomer() {
+      if (state.mayaSimulating) return;
+      state.mayaTab = 'chat';
+      resetMaya();
+      state.mayaSimulating = true;
+      renderMayaSanctuary();
+      const turns = [
+        'Daniel Brooks',
+        'HVAC — AC blowing warm air',
+        '3-ton upstairs unit needs R-410A gas refill and evaporator coil clean.',
+        'Tomorrow morning, Hillsborough NJ — daniel.brooks@gmail.com'
+      ];
+      turns.forEach((t, i) => setTimeout(() => {
+        processMayaReply(t, 24);
+        if (i === 3) state.mayaSimulating = false;
+      }, (i + 1) * 700));
+    }
+
+    function simulateSpamBot() {
+      if (state.mayaSimulating) return;
+      state.mayaTab = 'chat';
+      resetMaya();
+      state.mayaSimulating = true;
+      renderMayaSanctuary();
+      const turns = [
+        'SEO Bot',
+        'Guaranteed #1 Google SEO rank and 50,000 backlinks!',
+        'Visit https://seo-blast.example for free crypto traffic and casino leads.',
+        'blast@mailinator.com'
+      ];
+      turns.forEach((t, i) => setTimeout(() => {
+        processMayaReply(t, 1.0, 'http://honeypot.bot');
+        if (i === 3) state.mayaSimulating = false;
+      }, (i + 1) * 550));
+    }
+
+    async function submitQuickForm(e) {
+      e.preventDefault();
+      const res = await completeIncomingLead({
+        source: 'Web Form',
+        name: document.getElementById('qf-name').value.trim(),
+        email: document.getElementById('qf-email').value.trim(),
+        phone: document.getElementById('qf-phone').value.trim(),
+        jobText: document.getElementById('qf-details').value.trim(),
+        fillSeconds: (Date.now() - state.formStartTime) / 1000,
+        honeypot: document.getElementById('hp-website').value
+      });
+      state.formResult = res;
+      renderMayaSanctuary();
+      render();
+    }
+
+    /* =========================================================================
+       10. MODALS & DRAWERS (COUNTRY, ALERTS, BUSINESS, APPS SCRIPT)
+       ========================================================================= */
+    function openCountryModal() {
+      const list = document.getElementById('country-modal-list');
+      list.innerHTML = Object.values(COUNTRIES).map((co) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;border:1.5px solid ${co.code === state.countryCode ? 'var(--terracotta)' : 'var(--border)'};background:${co.code === state.countryCode ? 'var(--terracotta-soft)' : 'var(--surface-soft)'};gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;font-size:15px;">${co.flag} ${co.name}</div>
+            <div class="mono" style="font-size:12px;color:var(--slate);">${co.currency} (${co.symbol}) · ${co.taxLabel} ${co.taxRate}%</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${co.langs.map((l) => `
+              <button class="btn ${co.code === state.countryCode && state.langCode === l.code ? 'btn-navy' : 'btn-ceramic'} btn-sm" onclick="selectLocale('${co.code}','${l.code}'); closeCountryModal();">
+                ${l.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('country-modal').classList.remove('hidden');
+    }
+    function closeCountryModal() { document.getElementById('country-modal').classList.add('hidden'); }
+
+    function selectLocale(countryCode, langCode) {
+      state.countryCode = countryCode;
+      state.langCode = langCode;
+      if (state.mayaStep === 0) resetMaya();
+      saveAll();
+      render();
+      const c = getCountry();
+      showToast(`Switched to ${c.flag} ${c.name} (${c.currency} · ${c.taxLabel})`, 'emerald');
+    }
+
+    function openAlertsDrawer() {
+      const body = document.getElementById('alerts-drawer-body');
+      body.innerHTML = state.alerts.map((a) => {
+        const mailto = `mailto:${encodeURIComponent(a.to)}?subject=${encodeURIComponent(a.subject)}&body=${encodeURIComponent(a.summary)}`;
+        return `
+          <div style="padding:14px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge badge-emerald">REAL JOB ALERT</span>
+              <span class="mono" style="font-size:11px;color:var(--muted);">${a.timestamp}</span>
+            </div>
+            <div style="font-weight:700;font-size:14px;">${escapeHtml(a.subject)}</div>
+            <div class="mono" style="font-size:11.5px;color:var(--slate);">To: ${escapeHtml(a.to)}</div>
+            <p style="font-size:12.5px;color:var(--slate);background:#fff;padding:10px;border-radius:10px;border:1px solid var(--border);">${escapeHtml(a.summary)}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <span class="mono" style="font-size:11px;color:var(--cobalt);font-weight:700;">${escapeHtml(a.status)}</span>
+              <div style="display:flex;gap:6px;">
+                ${a.quote_id ? `<button class="btn btn-navy btn-sm" onclick="closeAlertsDrawer(); navigateTo('detail','${a.quote_id}');">Open Quote</button>` : ''}
+                <a class="btn btn-ceramic btn-sm" href="${mailto}">Send via Email App</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('alerts-drawer').classList.remove('hidden');
+    }
+    function closeAlertsDrawer() { document.getElementById('alerts-drawer').classList.add('hidden'); }
+
+    function openBusinessDrawer() {
+      const p = state.profile;
+      document.getElementById('business-drawer-body').innerHTML = `
+        <div><label class="field-label">Company Name</label><input id="bp-name" class="input" value="${escapeHtml(p.companyName)}" /></div>
+        <div class="grid-2">
+          <div><label class="field-label">Trade License #</label><input id="bp-lic" class="input mono" value="${escapeHtml(p.licenseNo)}" /></div>
+          <div><label class="field-label">Phone</label><input id="bp-phone" class="input mono" value="${escapeHtml(p.phone)}" /></div>
+        </div>
+        <div><label class="field-label">Payment Handle (Zelle / UPI / Pay)</label><input id="bp-pay" class="input mono" value="${escapeHtml(p.paymentHandle)}" /></div>
+        <div><label class="field-label">Contractor Notification Email</label><input id="bp-email" type="email" class="input mono" value="${escapeHtml(p.notificationEmail)}" /></div>
+        <div>
+          <label class="field-label">Company Logo (Optional)</label>
+          <input type="file" accept="image/*" class="input" onchange="handleLogoUpload(event)" />
+        </div>
+        <div style="padding-top:12px;border-top:1px solid var(--border);">
+          <label class="field-label">Google Sheets Apps Script Webhook URL</label>
+          <input id="bp-webhook" class="input mono" value="${escapeHtml(p.webhookUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button class="btn btn-ceramic btn-sm" style="margin-top:8px;" onclick="openAppsScriptModal()">Copy Google Apps Script Code</button>
+        </div>
+      `;
+      document.getElementById('business-drawer').classList.remove('hidden');
+    }
+    function closeBusinessDrawer() { document.getElementById('business-drawer').classList.add('hidden'); }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { state.profile.logoDataUrl = r.result; showToast('Logo loaded — click Save Settings.', 'emerald'); };
+      r.readAsDataURL(file);
+    }
+
+    function saveBusinessProfile() {
+      state.profile.companyName = document.getElementById('bp-name').value.trim() || DEFAULT_PROFILE.companyName;
+      state.profile.licenseNo = document.getElementById('bp-lic').value.trim();
+      state.profile.phone = document.getElementById('bp-phone').value.trim();
+      state.profile.paymentHandle = document.getElementById('bp-pay').value.trim();
+      state.profile.notificationEmail = document.getElementById('bp-email').value.trim() || DEFAULT_PROFILE.notificationEmail;
+      state.profile.webhookUrl = document.getElementById('bp-webhook').value.trim();
+      saveAll();
+      closeBusinessDrawer();
+      render();
+      showToast('Business & integration settings saved!', 'emerald');
+    }
+
+    function openAppsScriptModal() {
+      document.getElementById('apps-script-pre').textContent = `function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Timestamp','Order ID','Source','Customer','Email','Job','Risk','Verdict','Quote ID','Total']);
+  }
+  var o = data.order || {};
+  sheet.appendRow([new Date(), o.order_id, o.source, o.customer_name, o.customer_email, o.job_request, o.risk_score, o.verdict, data.quote_id || '', data.quote_total || 0]);
+  if (data.send_email && data.contractor_email) {
+    MailApp.sendEmail({
+      to: data.contractor_email,
+      subject: data.email_subject || '[QuoteHawk REAL JOB]',
+      body: data.email_body || 'New verified job request received.'
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
+      document.getElementById('apps-script-modal').classList.remove('hidden');
+    }
+    function closeAppsScriptModal() { document.getElementById('apps-script-modal').classList.add('hidden'); }
+    function copyAppsScript() { copyText(document.getElementById('apps-script-pre').textContent, 'Google Apps Script copied!'); }
+
+    /* =========================================================================
+       11. MAIN RENDER & ROUTER BOOTSTRAP
+       ========================================================================= */
+    function render() {
+      updateChrome();
+      const root = document.getElementById('app-root');
+      if (state.statelessPortal) {
+        root.innerHTML = renderDetailPage();
+        initSignaturePad();
+        return;
+      }
+      if (state.page === 'studio') root.innerHTML = renderStudioPage();
+      else if (state.page === 'create') root.innerHTML = renderCreatePage();
+      else if (state.page === 'detail') { root.innerHTML = renderDetailPage(); initSignaturePad(); }
+      else { root.innerHTML = renderHomePage(); bindHero3D(); }
+    }
+
+    function handleHash() {
+      if (state.statelessPortal) return;
+      const h = window.location.hash || '#home';
+      if (h === '#studio') state.page = 'studio';
+      else if (h === '#create') { if (!state.draft) startNewQuote(); state.page = 'create'; }
+      else if (h === '#maya' || h === '#voicebot') { state.page = 'home'; render(); openMayaSanctuary(); return; }
+      else if (h.startsWith('#quote/')) { state.activeQuoteId = h.replace('#quote/', ''); state.page = 'detail'; }
+      else state.page = 'home';
+      render();
+    }
+
+    window.addEventListener('hashchange', handleHash);
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAll();
+      applyMayaAvatar(document.getElementById('nav-maya-img'));
+      applyMayaAvatar(document.getElementById('mob-maya-img'));
+      const floatingMaya = document.getElementById('floating-maya-3d');
+      if (floatingMaya) floatingMaya.innerHTML = getStandingMayaSvg('dock-m');
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('view') === 'client' && params.get('d')) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(params.get('d'))))));
+          state.statelessPortal = true;
+          state.statelessQuote = cleanShared(decoded);
+          render();
+          return;
+        } catch {}
+      }
+      handleHash();
+    });
+  </script>
+</body>
+</html>
