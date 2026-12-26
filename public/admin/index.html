@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM - QuoteHawk</title><link rel="stylesheet" href="/styles.css"></head><body><canvas id="scene" aria-hidden="true"></canvas><div class="wrap">
+<header><a class="brand" href="/">QUOTE<b>HAWK</b></a><div class="row hidden" id="tools"><button id="refresh">Refresh</button><button id="csv">Export CSV</button><button id="logout">Sign out</button></div></header>
+<main>
+<form id="login" class="card" style="max-width:380px;margin:8vh auto"><h2>Team login</h2><label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password"><p><button class="primary">Sign in</button></p><div class="error" id="lerr" role="alert"></div></form>
+<div id="app" class="hidden">
+  <div class="stats" id="stats"></div>
+  <div class="row" id="tabs" style="margin-bottom:12px"></div>
+  <input id="search" placeholder="Search name, phone, reference or job" aria-label="Search" style="margin-bottom:14px">
+  <div class="error" id="aerr" role="alert"></div>
+  <div class="crm"><div id="list"></div><div class="card" id="detail"><p class="muted">Select a record.</p></div></div>
+</div></main></div><script src="/common.js"></script><script src="/scene.js"></script><script src="/admin/admin.js"></script></body></html>

@@ -1,4 +1,4 @@
-name: Deploy to Netlify
+name: Test and deploy to Netlify
 
 on:
   push:
@@ -20,10 +20,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Check the page's JavaScript
-        run: node scripts/check.js
+      - run: npm ci
+      - run: npm test
       - name: Deploy
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: npx --yes netlify-cli@23 deploy --prod --dir=public --no-build --message "${GITHUB_SHA}"
+        run: npx --yes netlify-cli@23 deploy --prod --dir=public --functions=netlify/functions --no-build --message "${GITHUB_SHA}"

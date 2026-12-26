@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuoteHawk - Instant home service quotes</title><link rel="stylesheet" href="/styles.css"></head><body><canvas id="scene" aria-hidden="true"></canvas><div class="wrap">
+<header><a class="brand" href="/">QUOTE<b>HAWK</b></a><a class="btn" href="#quote">Get a quote</a></header>
+<main>
+<section class="hero">
+  <div>
+    <h1>Say the problem. <span class="glow">See the price.</span></h1>
+    <p class="lead">Instant estimates for AC, plumbing, electrical and painting jobs. Speak or type, adjust the quote, and send it to us in one tap.</p>
+    <div class="row"><a class="btn primary" href="#quote">Get my quote</a><span class="tag ok">No account needed</span></div>
+  </div>
+  <div class="card tilt" id="quote">
+    <form id="f">
+      <div class="row" id="maya"><div class="orb" aria-hidden="true"></div><div class="grow"><b>Maya</b><div class="muted" id="hint">Tell me what needs fixing.</div></div>
+        <button type="button" class="chip" id="mic">🎙 Speak</button></div>
+      <label for="job">The job</label><textarea id="job" required maxlength="800" placeholder="e.g. AC upstairs is blowing warm air"></textarea>
+      <div class="row">
+        <button type="button" class="chip sample">AC not cooling, needs gas and coil clean</button>
+        <button type="button" class="chip sample">Kitchen sink leaking, replace the valve</button>
+        <button type="button" class="chip sample">Repaint 2 rooms</button>
+      </div>
+      <div class="row">
+        <div class="grow"><label for="name">Your name</label><input id="name" required maxlength="80" autocomplete="name"></div>
+        <div class="grow"><label for="region">Region</label><select id="region"><option value="US">United States</option><option value="IN">India</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option></select></div>
+      </div>
+      <div class="row">
+        <div class="grow"><label for="phone">Phone</label><input id="phone" type="tel" maxlength="30" autocomplete="tel"></div>
+        <div class="grow"><label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email"></div>
+      </div>
+      <p class="muted">We save your quote and contact details so we can follow up, even if you don't submit it.</p>
+      <button class="primary" id="go">Generate quote</button>
+    </form>
+    <div id="result" class="hidden"></div>
+    <div class="error" id="err" role="alert"></div>
+  </div>
+</section>
+<section class="grid">
+  <div class="card tilt"><div class="num">01</div><h3>Describe</h3><p class="muted">Use your voice or a few words. Maya matches them to services.</p></div>
+  <div class="card tilt"><div class="num">02</div><h3>Adjust</h3><p class="muted">Change quantities or remove lines. Totals and tax update.</p></div>
+  <div class="card tilt"><div class="num">03</div><h3>Send</h3><p class="muted">We confirm the visit, or call first if the job needs a closer look.</p></div>
+</section>
+<footer class="muted">Estimates are confirmed after inspection. © 2026 QuoteHawk · <a href="/admin/">Team login</a></footer><br>
+</main></div><script src="/common.js"></script><script src="/scene.js"></script><script src="/app.js"></script></body></html>

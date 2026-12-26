@@ -936,8 +936,10 @@
       .card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
     }
   </style>
+<link rel="stylesheet" href="/theme.css" />
 </head>
 <body>
+  <canvas id="scene" aria-hidden="true"></canvas>
   <!-- =========================================================================
        PERSISTENT STICKY HEADER
        ========================================================================= -->
@@ -1045,6 +1047,8 @@
           <a class="footer-link" onclick="openAlertsDrawer()">Contractor Email Alerts</a>
           <a class="footer-link" onclick="openBusinessDrawer()">My Business Branding</a>
           <a class="footer-link" onclick="openAppsScriptModal()">Google Sheets Webhook</a>
+          <a class="footer-link" href="/instant">Instant Estimate</a>
+          <a class="footer-link" href="/admin/">Team CRM Login</a>
         </div>
 
         <div>
@@ -1307,8 +1311,8 @@
       en: {
         tagline: 'Voice-to-Quote for Solo Trades',
         heroBadge: '60-Second Field Quoting + Maya Concierge',
-        heroTitle1: 'Turn voice notes into ',
-        heroTitle2: 'signed quotes & paid invoices.',
+        heroTitle1: 'Say the problem. ',
+        heroTitle2: 'See the price.',
         heroDesc: 'Built for solo electricians, plumbers, painters, and HVAC technicians. Speak the job, let Maya qualify leads and block spam bots, and get paid faster.',
         ctaPrimary: 'Create Quote',
         ctaStudio: 'Open Quote Studio',
@@ -1323,8 +1327,8 @@
       hi: {
         tagline: 'सोलो कॉन्ट्रैक्टर्स के लिए वॉइस कोट',
         heroBadge: '60-सेकंड कोट मेकर + माया कंसीयज',
-        heroTitle1: 'वॉइस नोट से ',
-        heroTitle2: 'तुरंत कोट और इनवॉइस बनाएं।',
+        heroTitle1: 'समस्या बताइए। ',
+        heroTitle2: 'कीमत देखिए।',
         heroDesc: 'इलेक्ट्रीशियन, प्लंबर, पेंटर और AC टेक्नीशियन के लिए। बोलकर कोट बनाएं, स्पैम बॉट्स रोकें और समय पर भुगतान पाएं।',
         ctaPrimary: 'नया कोट बनाएं',
         ctaStudio: 'कोट स्टूडियो',
@@ -1339,8 +1343,8 @@
       fr: {
         tagline: 'Devis vocal pour artisans',
         heroBadge: 'Devis en 60s + Concierge Maya',
-        heroTitle1: 'Transformez votre voix en ',
-        heroTitle2: 'devis signés et payés.',
+        heroTitle1: 'Dites le problème. ',
+        heroTitle2: 'Voyez le prix.',
         heroDesc: 'Conçu pour les électriciens, plombiers et techniciens CVC. Créez des devis instantanés, bloquez les bots et encaissez plus vite.',
         ctaPrimary: 'Créer un devis',
         ctaStudio: 'Studio Devis',
@@ -1355,8 +1359,8 @@
       de: {
         tagline: 'Sprach-Angebote für Handwerker',
         heroBadge: '60-Sekunden-Angebot + Maya',
-        heroTitle1: 'Aus Sprachnotizen werden ',
-        heroTitle2: 'unterschriebene Angebote.',
+        heroTitle1: 'Problem nennen. ',
+        heroTitle2: 'Preis sehen.',
         heroDesc: 'Für Elektriker, Klempner, Maler und Klimatechniker. Angebote per Sprache erstellen, Spam-Bots blockieren und schneller bezahlt werden.',
         ctaPrimary: 'Angebot erstellen',
         ctaStudio: 'Angebots-Studio',
@@ -1371,8 +1375,8 @@
       es: {
         tagline: 'Presupuestos por voz para técnicos',
         heroBadge: 'Presupuestos en 60s + Maya',
-        heroTitle1: 'Convierte notas de voz en ',
-        heroTitle2: 'presupuestos firmados.',
+        heroTitle1: 'Di el problema. ',
+        heroTitle2: 'Mira el precio.',
         heroDesc: 'Para electricistas, fontaneros, pintores y técnicos de clima. Crea presupuestos rápidos, filtra bots de spam y cobra antes.',
         ctaPrimary: 'Crear Presupuesto',
         ctaStudio: 'Estudio',
@@ -1922,55 +1926,7 @@
             </div>
 
             <div class="stage-wrapper">
-              <div id="hero-3d-stage" class="stage-3d">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-                  <span class="badge badge-navy">LIVE 3D QUOTE SIMULATOR</span>
-                  <span class="mono" style="font-size:12px;color:var(--slate);">${c.flag} ${c.currency} · ${c.taxLabel} ${c.taxRate}%</span>
-                </div>
-
-                <div class="stage-tabs">
-                  ${Object.keys(HERO_SIM_PRESETS).map((k) => `
-                    <button class="stage-tab ${state.heroTrade === k ? 'active' : ''}" onclick="state.heroTrade='${k}'; render();">
-                      ${HERO_SIM_PRESETS[k].label}
-                    </button>
-                  `).join('')}
-                </div>
-
-                <div class="voice-bubble">
-                  <span class="pulse-dot"></span>
-                  <div>
-                    <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;color:#94A3B8;margin-bottom:2px;">Spoken Field Note</div>
-                    <div>${sim.voice}</div>
-                  </div>
-                </div>
-
-                <div style="border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--surface-soft);">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-                    <div>
-                      <div style="font-weight:700;font-size:15px;">${sim.title}</div>
-                      <div style="font-size:12px;color:var(--slate);">Client: ${sim.customer}</div>
-                    </div>
-                    <span class="badge badge-emerald">Auto-itemized</span>
-                  </div>
-                  <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
-                    ${fin.line_items.map((li) => `
-                      <div style="display:flex;justify-content:space-between;font-size:13px;gap:8px;">
-                        <span style="color:var(--slate);">${li.description} ×${li.quantity}</span>
-                        <span class="mono" style="font-weight:700;white-space:nowrap;">${formatMoney(li.line_total)}</span>
-                      </div>
-                    `).join('')}
-                  </div>
-                  <div style="border-top:1px dashed var(--border-strong);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
-                    <div style="font-size:12px;color:var(--slate);">Includes ${c.taxLabel} (${c.taxRate}%)</div>
-                    <div class="mono" style="font-size:20px;font-weight:700;color:var(--navy);">${formatMoney(fin.total)}</div>
-                  </div>
-                </div>
-
-                <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <span style="font-size:12px;color:var(--slate);">Edit line items, tiers &amp; e-signature</span>
-                  <button class="btn btn-primary btn-sm" onclick="openHeroSimInStudio()">Open in Studio →</button>
-                </div>
-              </div>
+              <quote-demo></quote-demo>
             </div>
           </div>
         </section>
@@ -2019,7 +1975,7 @@
               </div>
               <div class="card card-pad card-hover">
                 <div class="mono" style="font-size:13px;font-weight:700;color:var(--terracotta);margin-bottom:8px;">STEP 03</div>
-                <h3 style="font-size:19px;margin-bottom:8px;">Convert to Invoice &amp; Scan QR</h3>
+                <h3 style="font-size:19px;margin-bottom:8px;">Convert to Invoice &amp; Get Paid</h3>
                 <p style="font-size:14px;color:var(--slate);">Flip approved quotes to invoices with an upfront materials deposit, your payment details, and 1-tap WhatsApp overdue reminders.</p>
               </div>
             </div>
@@ -2457,6 +2413,12 @@
                 <input class="input" value="${escapeHtml(d.job_title)}" oninput="state.draft.job_title=this.value" placeholder="e.g. Kitchen Sink Repair" />
               </div>
             </div>
+
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div><label class="field-label">Customer Phone</label><input class="input" type="tel" value="${escapeHtml(d.phone || '')}" oninput="state.draft.phone=this.value" /></div>
+              <div><label class="field-label">Customer Email</label><input class="input" type="email" value="${escapeHtml(d.email || '')}" oninput="state.draft.email=this.value" /></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--slate);margin:0 0 14px;">Saving shares these details and the quote with our team so we can follow up.</p>
 
             <div class="grid-2" style="margin-bottom:16px;">
               <div>
@@ -3595,5 +3557,8 @@
       handleHash();
     });
   </script>
+<script src="/scene.js"></script>
+<script src="/demo.js"></script>
+<script src="/crm-bridge.js"></script>
 </body>
 </html>

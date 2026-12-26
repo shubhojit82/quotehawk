@@ -1,26 +1,29 @@
 # QuoteHawk
 
-Site: `public/index.html`. Every push to `main` deploys to Netlify.
+Customers price a job; every quote lands in a private CRM at `/admin/`.
 
-## One-time setup
-1. Create an empty repository on GitHub (no README).
-2. Netlify: create a site, copy its Project/Site ID, and create a personal access token.
-3. GitHub repo > Settings > Secrets and variables > Actions, add
-   `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`. Never commit these.
-4. In this folder (replace YOUR-USERNAME):
+| Event | Queue |
+|---|---|
+| Quote generated, not submitted | Leads |
+| Submitted | Delivery |
+| Submitted but urgent, spam-like, high value, no phone or needs a site visit | Exceptions |
 
-       git init -b main
-       git config core.hooksPath .githooks
-       chmod +x .githooks/post-commit
-       git remote add origin https://github.com/YOUR-USERNAME/quotehawk.git
-       git add .
-       git update-index --chmod=+x .githooks/post-commit
-       git commit -m "Initial QuoteHawk site"
+## Test locally (do this before every commit)
+    npm install
+    npm test
+    npm run dev      # http://localhost:8888 and /admin/  (password: local-admin-password)
 
-   The commit pushes automatically.
+Local data is kept in `.data/`. AI is off locally, so keyword matching is used.
 
-## Daily use
-    git pull --rebase
-    # edit public/index.html, preview by opening it in a browser
-    git add .
-    git commit -m "Describe the change"
+## Netlify environment variables
+- `ADMIN_PASSWORD` (required, 12+ characters, mark as secret)
+- `NOTIFY_WEBHOOK_URL` (optional, Slack-style webhook for alerts and a daily follow-up digest)
+- `SESSION_SECRET` (optional)
+
+AI drafting uses Netlify AI Gateway automatically and consumes Netlify credits.
+
+## Ship
+Commit on `main`. It pushes, runs the tests and deploys.
+
+## Not included
+Automatic email/SMS sending (the CRM opens a ready-written draft), per-user admin accounts, payments.
