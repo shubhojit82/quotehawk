@@ -36,7 +36,7 @@
       k = to;
       for (const d of [-2, -1, 0, 1, 2]) fill(faces[mod(k + d, FACES)], list[mod(k + d, n)]); // faces at the back change while hidden
       prism.style.transform = `translateZ(calc(var(--r) * -1)) rotateY(${-STEP * k}deg)`;
-      faces.forEach((f, i) => f.setAttribute('aria-hidden', String(i !== mod(k, FACES))));
+      faces.forEach((f, i) => { f.setAttribute('aria-hidden', String(i !== mod(k, FACES))); f.dataset.pos = mod(i - k + 2, FACES) - 2; }); // -2..2 around the front face; used by the wide layout
     };
     const nav = el('div', 'qh-rv-nav');
     for (const [label, sign, text] of [['Previous review', -1, '‹'], ['Next review', 1, '›']]) {

@@ -160,7 +160,7 @@
   const chooser = () => `<div class="qm-choose"><div class="qm-row bot"><div class="qm-msg bot">Hi! I'm Maya ✨ How would you like to talk?</div></div>
     <button type="button" class="qm-opt" data-mode="chat"><b>💬 Chat</b><small>Type your answers. Quiet and private.</small></button>
     <button type="button" class="qm-opt" data-mode="talk" ${canTalk ? '' : 'disabled'}><b>🎙 Talk</b><small>${canTalk ? 'Speak with me and hear my replies. Your browser will ask to use the microphone.' : 'Not supported in this browser. Please chat instead.'}</small></button>
-    <button type="button" class="qm-opt" data-call="1"><b>📞 Call</b><small>Maya answers the phone, books your visit and a technician is assigned to the job.</small></button>
+    <button type="button" class="qm-opt" data-call="1"><b>📞 Call</b><small>Our customer service (Maya) talks through the problem, books your visit and assigns a technician.</small></button>
     ${callOpen ? `<div class="qm-call">${contact.phone ? `<a class="qm-link primary" href="tel:${esc(contact.phone.replace(/[^\d+]/g, ''))}">📞 Call ${esc(contact.phone)}</a><p>or have Maya call you:</p>` : '<p>Enter your number and Maya will call you now:</p>'}
       <form id="qm-callme"><input name="name" maxlength="80" placeholder="Your name" aria-label="Your name" autocomplete="name"><input name="phone" type="tel" maxlength="30" required placeholder="Your phone, e.g. +1 555 123 4567" aria-label="Your phone number" autocomplete="tel"><input class="qm-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="qm-link primary">Have Maya call me</button></form><p class="qm-callres" id="qm-callres" role="status"></p></div>` : ''}</div>`;
   function render() {
@@ -303,6 +303,8 @@
     render();
     setTimeout(() => $('qm-input').focus(), 250);
   }
+  // the "Call us" buttons in the page header open the popup straight on the call options
+  function callUs() { stopVoice(); pickerOpen = true; callOpen = true; open(); setTimeout(() => document.querySelector('.qm-call')?.scrollIntoView({ block: 'nearest' }), 300); }
   function close() {
     stopVoice();
     st.open = false; save();
@@ -364,7 +366,7 @@
 
   fetch('/api/contact').then((r) => r.json()).then((c) => { contact = c; if (choosing()) render(); }).catch(() => {});
   try { $('qm-tag').textContent = getT().mayaTag; } catch {} // the home page translates the greeting
-  window.QHMaya = { open, close, isOpen: () => st.open };
+  window.QHMaya = { open, close, call: callUs, isOpen: () => st.open };
   render();
   if (st.open || location.hash === '#maya') open();
 })();

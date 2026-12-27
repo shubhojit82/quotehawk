@@ -4,12 +4,17 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 import { handle } from '../lib/core.mjs';
-import { memoryStore } from '../lib/store.mjs';
+import { memoryStore, sqliteStore, tursoStore } from '../lib/store.mjs';
 
-const file = '.data/db.json';
 mkdirSync('.data', { recursive: true });
-const data = new Map(existsSync(file) ? JSON.parse(readFileSync(file)) : []);
-const store = memoryStore(data, (d) => writeFileSync(file, JSON.stringify([...d])));
+// Data lives in a database: Turso when TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are set, else a SQLite file (.data/quotehawk.db), else a JSON file on Node versions without node:sqlite.
+async function openStore() {
+  if (process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN) return { store: tursoStore({ url: process.env.TURSO_DATABASE_URL, token: process.env.TURSO_AUTH_TOKEN }), where: 'Turso database' };
+  try { return { store: await sqliteStore('.data/quotehawk.db'), where: 'SQLite file .data/quotehawk.db' }; } catch { /* old Node */ }
+  const file = '.data/db.json', data = new Map(existsSync(file) ? JSON.parse(readFileSync(file)) : []);
+  return { store: memoryStore(data, (d) => writeFileSync(file, JSON.stringify([...d]))), where: 'JSON file .data/db.json' };
+}
+const { store, where } = await openStore();
 const env = { ...process.env, ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'local-admin-password' };
 const root = resolve('public');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
@@ -23,11 +28,11 @@ createServer(async (req, res) => {
     const url = new URL(req.url, `http://localhost:${port}`);
     if (url.pathname.startsWith('/api/')) {
       const chunks = [];
-      for await (const c of req) { chunks.push(c); if (chunks.reduce((n, x) => n + x.length, 0) > 50000) break; }
+      for await (const c of req) { chunks.push(c); if (chunks.reduce((n, x) => n + x.length, 0) > 200000) break; }
       const request = new Request(url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
       const out = await handle(request, { store, env, ip: req.socket.remoteAddress });
       res.writeHead(out.status, Object.fromEntries(out.headers));
-      return res.end(await out.text());
+      return res.end(Buffer.from(await out.arrayBuffer())); // bytes, so photos are not corrupted
     }
     let path = join(root, decodeURIComponent(url.pathname));
     if (path !== root && !path.startsWith(root + sep)) throw new Error('outside root');
@@ -38,4 +43,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end('Not found');
   }
-}).listen(port, () => console.log(`QuoteHawk: http://localhost:${port}   Admin: http://localhost:${port}/admin/  (password: ${process.env.ADMIN_PASSWORD ? 'from ADMIN_PASSWORD' : env.ADMIN_PASSWORD})`));
+}).listen(port, () => console.log(`Data: ${where}\nQuoteHawk: http://localhost:${port}   Admin: http://localhost:${port}/admin/  (password: ${process.env.ADMIN_PASSWORD ? 'from ADMIN_PASSWORD' : env.ADMIN_PASSWORD})`));

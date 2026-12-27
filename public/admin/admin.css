@@ -64,3 +64,34 @@ code{display:block;overflow:auto;padding:8px 10px;border-radius:8px;background:r
 .mchip b{color:var(--pc)}.mchip.st-done{opacity:.75;text-decoration:line-through}.mchip.st-unassigned{border-style:dashed;border-left-style:solid}
 .mc .more{text-align:left;padding:1px 5px;border:0;background:none;color:var(--cyan);font-size:11px}
 .ytab{overflow-x:auto}.ytab table{min-width:760px}.ycell{padding:2px 10px;border-radius:99px;border:1px solid rgba(62,231,255,.45);background:rgba(62,231,255,.1);color:var(--cyan);font-weight:700}
+/* Field people profiles */
+.pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-bottom:16px}
+.pf{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-top:3px solid var(--pc);border-radius:16px;background:var(--panel)}
+.pf.open{grid-column:1/-1}
+.pf-head{display:flex;align-items:center;gap:12px}.pf-head h3{margin:0;font-size:17px}
+.pf-ava{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--pc) 30%,#0b1220);border:2px solid var(--pc);font-weight:700;color:var(--pc)}
+.stars{color:#ffc857;letter-spacing:1px}.stars i{font-style:normal;color:rgba(255,255,255,.2)}
+.pf-rate{display:flex;align-items:center;gap:8px}.pf-rate b{font-size:18px}
+.pf-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.pf-meta b{color:var(--cyan)}
+.pf-tags{display:flex;flex-wrap:wrap;gap:6px}
+.pf p{margin:0}
+.pf-more{border-top:1px solid var(--line);padding-top:10px}.pf-more h4{margin:14px 0 6px;color:var(--cyan)}
+.pf-dist{display:grid;gap:4px;max-width:360px}.pf-dist div{display:grid;grid-template-columns:30px 1fr 24px;align-items:center;gap:8px;font-size:13px}.pf-dist i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffc857,#fb923c);min-width:2px}.pf-dist span{color:var(--dim)}
+.pf-rv{padding:8px 12px;margin:6px 0;border:1px solid var(--line);border-radius:12px}.pf-rv p{margin-top:4px;color:var(--text)}
+@media(max-width:700px){.pf.open{grid-column:auto}}
+.kpis.big{grid-template-columns:repeat(4,1fr)}.kpis.big .kpi b{font-size:34px}
+.card.fold{margin-top:14px}.fold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:17px}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"▸";color:var(--cyan)}.fold[open]>summary::before{content:"▾"}.fold[open]>summary{margin-bottom:14px}
+.wkdays{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.wkday{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:12px}.wkday small{color:var(--dim);text-transform:uppercase;font-size:11px}.wkday b{font-size:24px}.wkday em{font-style:normal;font-size:11px;color:var(--dim)}
+.wkday.today{border-color:var(--cyan)}
+.dh.pick{background:rgba(62,231,255,.12)}.mc.pick{background:rgba(62,231,255,.08)}.ev.sel,.mchip.sel{outline:2px solid #fff;z-index:3}
+.bk{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:12px;margin:8px 0;background:rgba(255,255,255,.03)}.bk.open{background:color-mix(in srgb,var(--pc) 10%,#0b1220)}
+.bk-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;text-align:left;border:0;background:none;padding:10px 12px}.bk-head b{color:var(--pc);white-space:nowrap}
+.bk-head .st-done{border-color:var(--ok);color:var(--ok)}.bk-head .st-unassigned{border-color:var(--warn);color:var(--warn)}
+.bkd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;margin:0;padding:4px 14px 8px}.bkd dt{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.bkd dd{margin:2px 0 0}
+.bk .row{padding:0 14px 12px}
+.feedrow{padding:6px 0;border-bottom:1px solid var(--line)}
+#who{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:1000px){.kpis.big{grid-template-columns:repeat(2,1fr)}.wkdays{grid-template-columns:repeat(4,1fr)}.bkd{grid-template-columns:1fr}}
+.pf-ava{object-fit:cover}img.pf-ava{width:48px;height:48px;border-radius:50%;border:2px solid var(--pc);flex:none}

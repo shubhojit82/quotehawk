@@ -18,3 +18,14 @@
 .qh-rv-nav button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(160,215,255,.4);background:rgba(255,255,255,.08);color:#eaf2ff;font-size:1.4rem;line-height:1;cursor:pointer}
 .qh-rv-nav button:hover,.qh-rv-nav button:focus-visible{background:rgba(110,190,255,.25)}
 @media (prefers-reduced-motion:reduce){.qh-rv-prism{transition:none}}
+/* Wide screens: the front review and its two neighbours are all readable at once; the other two wait behind */
+@media (min-width:900px){
+  .qh-rv-stage{--w:340px;height:300px}
+  .qh-rv-prism{transform:none!important;transition:none}
+  .qh-rv-face{opacity:0;pointer-events:none;backface-visibility:visible;-webkit-backface-visibility:visible;transition:transform 1s cubic-bezier(.3,.7,.2,1),opacity 1s;transform:translateZ(-400px)}
+  .qh-rv-face[data-pos="0"]{opacity:1;pointer-events:auto;transform:none}
+  .qh-rv-face[data-pos="-1"]{opacity:.95;transform:translateX(-372px) translateZ(-130px) rotateY(30deg)}
+  .qh-rv-face[data-pos="1"]{opacity:.95;transform:translateX(372px) translateZ(-130px) rotateY(-30deg)}
+  .qh-rv-face[data-pos="-2"]{transform:translateX(-200px) translateZ(-420px) rotateY(50deg)}
+  .qh-rv-face[data-pos="2"]{transform:translateX(200px) translateZ(-420px) rotateY(-50deg)}
+}

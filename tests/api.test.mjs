@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handle } from '../lib/core.mjs';
-import { memoryStore } from '../lib/store.mjs';
+import { memoryStore, tursoStore, sqliteStore, storeFor } from '../lib/store.mjs';
 import { priceQuote, keywordDraft } from '../lib/pricing.mjs';
 import { draftItems } from '../lib/ai.mjs';
+import { sendSms } from '../lib/notify.mjs';
 
 const env = { ADMIN_PASSWORD: 'a-long-test-password' };
 function app() {
@@ -165,6 +166,7 @@ test('team assignment notifies the worker; email, SMS and calls are logged and s
   assert.equal((await call(`admin/records/${created.id}`, { headers: admin, body: { assign: { worker: finance.id } } })).status, 400);
   let rec = (await call(`admin/records/${created.id}`, { headers: admin, body: { assign: { worker: worker.id, finance: finance.id } } })).data;
   assert.deepEqual(rec.assignees, { worker: worker.id, finance: finance.id });
+  assert.deepEqual(Object.keys(rec.assignedBy), ['worker', 'finance']); // who made each assignment is recorded
   assert.ok(calls.some((c) => c.url.includes('Messages.json') && c.body.includes('assigned')));
   rec = (await call(`admin/records/${created.id}`, { headers: admin, body: { contact: { channel: 'email', subject: 'Hello', text: 'We can come Tuesday' } } })).data;
   assert.ok(calls.some((c) => c.url.includes('resend') && c.body.includes('We can come Tuesday') && c.body.includes(created.id)));
@@ -479,4 +481,230 @@ test('"have Maya call me": simulated it becomes a callback lead; with Twilio key
   assert.match(form.get('Url'), /\/api\/voice\/incoming\?key=sek$/);
   for (const n of [1, 2]) await live.call('call-me', { body: { phone: `555123456${n}` } });
   assert.equal((await live.call('call-me', { body: { phone: '5551234569' } })).status, 429); // 3 per IP per hour
+});
+
+test('field people have profiles: expertise, work area, years with QuoteHawk, stars and the reviews on their jobs; sample people load and unload', async () => {
+  const { call } = app3();
+  const admin = await adminOf(call);
+  const ana = (await call('admin/team', { headers: admin, body: { name: 'Ana', role: 'worker', skills: 'plumbing', area: 'Brooklyn', bio: 'Plumber', since: '1998-09-09' } })).data;
+  const ben = (await call('admin/team', { headers: admin, body: { name: 'Ben', role: 'worker', since: 'bad' } })).data;
+  assert.deepEqual([ana.area, ana.since, ben.since], ['Brooklyn', '1998-09-09', '2001-09-09']); // a missing or bad start date means today
+  const prof = async () => (await call('admin/team/profiles', { headers: admin })).data;
+  let [a] = await prof();
+  assert.deepEqual([a.months, a.rating, a.count, a.jobs], [36, 0, 0, 0]); // three years with us, no reviews yet
+  const q = (await call('quotes', { body: person })).data;
+  await call(`admin/records/${q.id}`, { headers: admin, body: { assign: { worker: ana.id } } });
+  await call(`admin/records/${q.id}`, { headers: admin, body: { queue: 'delivery', status: 'paid' } });
+  await call(`quotes/${q.id}/review`, { body: { token: q.token, rating: 4, text: 'Tidy and on time', consent: false } }); // private reviews count too
+  [a] = await prof();
+  assert.deepEqual([a.jobs, a.done, a.rating, a.count, a.dist, a.reviews[0].text, a.reviews[0].published, a.reviews[0].sample], [1, 1, 4, 1, [0, 1, 0, 0, 0], 'Tidy and on time', false, undefined]);
+  assert.equal((await prof()).find((p) => p.id === ben.id).count, 0); // someone else's job is not theirs
+  assert.equal((await call('admin/team/profiles')).status, 401);
+
+  assert.equal((await call('admin/team/demo', { headers: admin, method: 'POST' })).data.added, 5);
+  assert.equal((await call('admin/team/demo', { headers: admin, method: 'POST' })).data.added, 0); // only once
+  const all = await prof(), demo = all.filter((p) => p.demo);
+  assert.equal(demo.length, 5);
+  assert.ok(demo.every((p) => p.role === 'worker' && p.skills && p.area && p.bio && p.months > 0 && p.count > 0 && p.rating >= 4 && p.reviews.every((r) => r.sample && r.text) && p.sample === undefined));
+  assert.ok(demo.some((p) => p.months >= 60)); // someone who has been with us 5+ years
+  assert.equal((await call('admin/team/demo', { headers: admin, method: 'DELETE' })).status, 200);
+  assert.deepEqual((await prof()).map((p) => p.name), ['Ana', 'Ben']);
+});
+
+test('CRM users: an admin onboards people by email, each level has its own access, the owner stays the only superadmin, and user analytics are admin-only', async () => {
+  const { call } = app3({ RESEND_API_KEY: 'r' }, async () => new Response('{}', { status: 200 }));
+  const owner = await adminOf(call);
+  const as = (token) => ({ authorization: `Bearer ${token}` });
+
+  // the owner is the superadmin and can make an admin; the invite goes out by email (so no password is shown)
+  assert.deepEqual((await call('admin/me', { headers: owner })).data.level, 'superadmin');
+  assert.equal((await call('admin/users', { headers: owner, body: { name: 'X', email: 'x@co.com', level: 'superadmin' } })).status, 400); // nobody else can be superadmin
+  const made = await call('admin/users', { headers: owner, body: { name: 'Alice Admin', email: 'alice@co.com', level: 'admin' } });
+  assert.deepEqual([made.status, made.data.notified, made.data.tempPassword], [201, 'sent', undefined]);
+  assert.equal((await call('admin/users', { headers: owner, body: { name: 'Dup', email: 'ALICE@co.com', level: 'agent' } })).status, 409);
+
+  // without an email provider the temporary password is handed to the admin instead
+  let n = 0; // each sign-in comes from its own address so the login limit does not interfere
+  const sim = app3({}, async () => { throw new Error('no network'); });
+  const simOwner = await adminOf(sim.call);
+  const temp = (await sim.call('admin/users', { headers: simOwner, body: { name: 'Sim', email: 'sim@co.com', level: 'agent' } })).data;
+  assert.deepEqual([temp.notified, typeof temp.tempPassword], ['simulated', 'string']);
+
+  // the invited person must set their own password before anything else
+  const reset = (await call('admin/users', { headers: owner })).data.users.find((u) => u.email === 'alice@co.com');
+  assert.equal(reset.pass, undefined);
+  const aliceTemp = (await call(`admin/users/${reset.id}`, { headers: owner, body: { reset: true } }));
+  assert.equal(aliceTemp.data.tempPassword, undefined); // emailed, not shown
+  // the rest uses the simulated server, where the temporary password is shown to the admin
+  const a = (await sim.call('admin/users', { headers: simOwner, body: { name: 'Alice Admin', email: 'alice@co.com', level: 'admin' } })).data;
+  let alice = await sim.call('admin/login', { ip: `10.0.0.${++n}`, body: { email: 'alice@co.com', password: a.tempPassword } });
+  assert.deepEqual([alice.status, alice.data.level, alice.data.mustChange], [200, 'admin', true]);
+  let h = as(alice.data.token);
+  assert.equal((await sim.call('admin/records', { headers: h })).status, 403); // blocked until the password is changed
+  assert.equal((await sim.call('admin/password', { headers: h, body: { current: 'wrong', password: 'a-new-password-1' } })).status, 401);
+  assert.equal((await sim.call('admin/password', { headers: h, body: { current: a.tempPassword, password: 'short' } })).status, 400);
+  const changed = await sim.call('admin/password', { headers: h, body: { current: a.tempPassword, password: 'a-new-password-1' } });
+  assert.equal(changed.status, 200);
+  assert.equal((await sim.call('admin/records', { headers: h })).status, 401); // the old session ended
+  h = as(changed.data.token);
+  assert.equal((await sim.call('admin/records', { headers: h })).status, 200);
+  assert.equal((await sim.call('admin/login', { ip: `10.0.0.${++n}`, body: { email: 'alice@co.com', password: a.tempPassword } })).status, 401);
+
+  // admins manage the other levels but cannot make admins or touch them, and not themselves
+  const mk = async (name, level) => { const r = (await sim.call('admin/users', { headers: h, body: { name, email: `${name.toLowerCase()}@co.com`, level } })); return r; };
+  assert.equal((await mk('Boss', 'admin')).status, 403);
+  const mgr = (await mk('Mona', 'manager')).data, agent = (await mk('Agnes', 'agent')).data, viewer = (await mk('Vic', 'viewer')).data, fin = (await mk('Finn', 'finance')).data;
+  const tok = async (u) => { const l = (await sim.call('admin/login', { ip: `10.0.0.${++n}`, body: { email: u.user.email, password: u.tempPassword } })).data; const c = await sim.call('admin/password', { headers: as(l.token), body: { current: u.tempPassword, password: 'my-own-password-1' } }); return as(c.data.token); };
+  const [hm, hg, hv, hf] = [await tok(mgr), await tok(agent), await tok(viewer), await tok(fin)];
+  const me = (await sim.call('admin/users', { headers: h })).data.users;
+  assert.equal((await sim.call(`admin/users/${me.find((u) => u.name === 'Alice Admin').id}`, { headers: h, body: { level: 'viewer' } })).status, 400); // not themselves
+
+  // each level can do different things
+  const team = (hd) => sim.call('admin/team', { headers: hd, body: { name: 'T', role: 'worker' } });
+  const newRec = (hd) => sim.call('admin/records', { headers: hd, body: { name: 'Cy', phone: '5551234567', job: 'tap', stage: 'lead', items: [{ description: 'Work', qty: 1, unit: 10 }] } });
+  assert.deepEqual([(await team(hm)).status, (await team(hg)).status, (await team(hv)).status, (await team(hf)).status], [201, 403, 403, 403]);
+  assert.deepEqual([(await newRec(hg)).status, (await newRec(hf)).status, (await newRec(hv)).status], [201, 201, 403]); // view only cannot change anything
+  assert.equal((await sim.call('admin/records', { headers: hv })).status, 200); // but can look
+  assert.deepEqual([(await sim.call('admin/users', { headers: hm })).status, (await sim.call('admin/users', { headers: hg })).status], [403, 403]); // only admins see users and their analytics
+  assert.deepEqual((await sim.call('admin/me', { headers: hg })).data.nav.includes('reports'), false);
+  assert.deepEqual((await sim.call('admin/me', { headers: hm })).data.nav.includes('users'), false);
+
+  // change level, turn off (ends their session), reset, remove
+  const agentRow = (await sim.call('admin/users', { headers: h })).data.users.find((u) => u.name === 'Agnes');
+  assert.equal((await sim.call(`admin/users/${agentRow.id}`, { headers: h, body: { level: 'viewer' } })).data.user.level, 'viewer');
+  assert.equal((await newRec(hg)).status, 403); // the new level applies at once
+  await sim.call(`admin/users/${agentRow.id}`, { headers: h, body: { active: false } });
+  assert.equal((await sim.call('admin/records', { headers: hg })).status, 401);
+  assert.equal((await sim.call('admin/login', { ip: `10.0.0.${++n}`, body: { email: 'agnes@co.com', password: 'my-own-password-1' } })).status, 401);
+  const back = (await sim.call(`admin/users/${agentRow.id}`, { headers: h, body: { active: true, reset: true } })).data;
+  assert.equal((await sim.call('admin/login', { ip: `10.0.0.${++n}`, body: { email: 'agnes@co.com', password: back.tempPassword } })).data.mustChange, true);
+
+  // analytics for admins: who signed in, how much they did
+  const an = (await sim.call('admin/users', { headers: h })).data;
+  const mona = an.users.find((u) => u.name === 'Mona');
+  assert.deepEqual([mona.logins, mona.actions >= 1, mona.status, an.analytics.summary.total, an.analytics.summary.byLevel.admin, an.analytics.feed.length > 0], [1, true, 'active', 6, 1, true]);
+  assert.ok(an.analytics.summary.invited >= 1 && an.analytics.summary.actions7 >= 2);
+  assert.equal((await sim.call(`admin/users/${agentRow.id}`, { headers: h, method: 'DELETE' })).status, 200);
+  assert.equal((await sim.call('admin/users', { headers: h })).data.users.some((u) => u.name === 'Agnes'), false);
+  assert.equal((await sim.call(`admin/users/${me.find((u) => u.name === 'Alice Admin').id}`, { headers: hm, method: 'DELETE' })).status, 403);
+});
+
+test('a field technician has a photo, and the customer is told who is coming, with the photo, for their safety', async () => {
+  const sent = [];
+  const { raw, call } = app3({ RESEND_API_KEY: 'rk', PUBLIC_PHONE: '555-0100' }, async (url, init) => { sent.push({ url: String(url), body: String(init?.body || '') }); return new Response('{}', { status: 200 }); });
+  const admin = await adminOf(call);
+  const ana = (await call('admin/team', { headers: admin, body: { name: 'Ana Rodriguez', role: 'worker', skills: 'plumbing', area: 'Brooklyn' } })).data;
+  const jpeg = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xdb, 1, 2, 3, 4]).toString('base64')}`;
+  assert.equal((await call(`admin/team/${ana.id}/photo`, { headers: admin, body: { image: 'data:text/html;base64,PGI+' } })).status, 400);
+  assert.equal((await call(`admin/team/${ana.id}/photo`, { headers: admin, body: { image: `data:image/jpeg;base64,${Buffer.from('not an image').toString('base64')}` } })).status, 400);
+  assert.equal((await call(`admin/team/${ana.id}/photo`, { body: { image: jpeg } })).status, 401);
+  assert.equal((await call(`admin/team/${ana.id}/photo`, { headers: admin, body: { image: jpeg } })).status, 200);
+  const pic = await raw(`team/photo/${ana.id}`); // public, so the email client can load it
+  assert.deepEqual([pic.status, pic.headers.get('content-type'), (await pic.arrayBuffer()).byteLength], [200, 'image/jpeg', 8]);
+  assert.equal((await call('admin/team', { headers: admin })).data[0].photo, true);
+
+  const rec = (await call('admin/records', { headers: admin, body: { name: 'Cust', phone: '5551234567', email: 'c@x.co', job: 'kitchen sink leak', stage: 'delivery', items: [{ description: 'Work', qty: 1, unit: 100 }] } })).data;
+  await call(`admin/records/${rec.id}`, { headers: admin, body: { assign: { worker: ana.id } } });
+  sent.length = 0;
+  await call(`admin/records/${rec.id}`, { headers: admin, body: { visit: { start: `${MON}T09:00` } } });
+  const mail = JSON.parse(sent.find((m) => m.url.includes('resend') && m.body.includes('Your visit is booked')).body);
+  assert.match(mail.html, new RegExp(`<img src="http://x/api/team/photo/${ana.id}\\?v=\\d+"`));
+  assert.ok(mail.html.includes('Ana Rodriguez') && mail.html.includes('Field Technician') && mail.html.includes('555-0100'));
+  assert.ok(mail.text.includes('Your technician: Ana Rodriguez') && mail.text.includes('do not let them in'));
+  assert.ok(mail.html.includes('QUOTE<span') && mail.html.includes('Track your request') && mail.html.includes(`Reference ${rec.id}`)); // the website's branded layout
+
+  // a different person is assigned after booking: the customer is told who now comes
+  const ben = (await call('admin/team', { headers: admin, body: { name: 'Ben Carter', role: 'worker', skills: 'hvac' } })).data;
+  sent.length = 0;
+  await call(`admin/records/${rec.id}`, { headers: admin, body: { assign: { worker: ben.id } } });
+  assert.ok(sent.some((m) => m.url.includes('resend') && m.body.includes('Ben Carter') && m.body.includes('Your technician')));
+
+  assert.equal((await call(`admin/team/${ana.id}/photo`, { headers: admin, method: 'DELETE' })).status, 200);
+  assert.equal((await raw(`team/photo/${ana.id}`)).status, 404);
+});
+
+test('every email uses the branded layout: quote request, owner alert, technician and CRM invite; user text is escaped', async () => {
+  const sent = [];
+  const { call } = app3({ RESEND_API_KEY: 'rk', NOTIFY_EMAIL: 'owner@x.co', BUSINESS_NAME: 'Acme Fix' }, async (url, init) => { sent.push(JSON.parse(String(init.body))); return new Response('{}', { status: 200 }); });
+  const admin = await adminOf(call);
+  const q = (await call('quotes', { body: { name: 'Eve <script>alert(1)</script>', phone: '5551234567', email: 'eve@x.co', job: 'Kitchen sink leak, replace the valve', region: 'US' } })).data;
+  await call(`quotes/${q.id}/submit`, { body: { token: q.token, items: [{ code: 'valve', qty: 1 }] } });
+  const to = (addr) => sent.filter((m) => m.to[0] === addr);
+  const confirm = to('eve@x.co').find((m) => m.subject.startsWith('We received your request')), alert = to('owner@x.co')[0];
+  for (const m of [confirm, alert]) assert.ok(m.html.startsWith('<!doctype html>') && m.html.includes('QUOTE<span') && m.text, m.subject);
+  assert.ok(confirm.html.includes(`/account/#claim=${q.id}.`) && confirm.html.includes('Acme Fix') && !confirm.html.includes('<script>'));
+  assert.ok(alert.html.includes('Open the CRM') && alert.html.includes('Eve &lt;script&gt;'));
+  const ana = (await call('admin/team', { headers: admin, body: { name: 'Ana', role: 'worker', email: 'ana@x.co' } })).data;
+  sent.length = 0;
+  await call(`admin/records/${q.id}`, { headers: admin, body: { assign: { worker: ana.id } } });
+  assert.ok(to('ana@x.co')[0].html.includes('QUOTE<span'));
+  sent.length = 0;
+  await call('admin/users', { headers: admin, body: { name: 'Sam', email: 'sam@x.co', level: 'admin' } });
+  assert.ok(to('sam@x.co')[0].html.includes('temporary password') && to('sam@x.co')[0].html.includes('Open the CRM'));
+});
+
+test('texts go out on WhatsApp when TWILIO_WHATSAPP_FROM is set (free Twilio sandbox), otherwise SMS', async () => {
+  const sent = [], f = async (url, init) => { sent.push(new URLSearchParams(String(init.body))); return new Response('{}', { status: 201 }); };
+  const keys = { TWILIO_ACCOUNT_SID: 'AC1', TWILIO_AUTH_TOKEN: 't' };
+  assert.deepEqual(await sendSms({ ...keys, TWILIO_WHATSAPP_FROM: '+14155238886' }, { to: '(555) 123-4567', text: 'hi' }, f), { status: 'sent' });
+  assert.deepEqual([sent[0].get('To'), sent[0].get('From')], ['whatsapp:+15551234567', 'whatsapp:+14155238886']);
+  await sendSms({ ...keys, TWILIO_FROM: '+15550001111' }, { to: '5551234567', text: 'hi' }, f);
+  assert.deepEqual([sent[1].get('To'), sent[1].get('From')], ['5551234567', '+15550001111']);
+  assert.deepEqual(await sendSms(keys, { to: '5551234567', text: 'hi' }, f), { status: 'simulated' });
+});
+
+// A stand-in for Turso's HTTP API that really runs the statements the store sends, on a Map.
+function fakeTurso() {
+  const rows = new Map(), seen = [];
+  const f = async (url, init) => {
+    seen.push({ url: String(url), auth: init.headers.authorization });
+    const { requests } = JSON.parse(init.body), results = [];
+    for (const r of requests) {
+      if (r.type === 'close') { results.push({ type: 'ok', response: { type: 'close' } }); continue; }
+      const { sql, args = [] } = r.stmt, a = args.map((x) => x.value);
+      let out = [];
+      if (sql.startsWith('INSERT INTO kv')) rows.set(a[0], a[1]);
+      else if (sql.startsWith('DELETE FROM kv')) rows.delete(a[0]);
+      else if (sql.startsWith('SELECT v FROM kv')) out = rows.has(a[0]) ? [[{ type: 'text', value: rows.get(a[0]) }]] : [];
+      else if (sql.startsWith('SELECT k FROM kv')) { assert.equal(args[0].type, 'integer'); out = [...rows.keys()].filter((k) => k.slice(0, Number(a[0])) === a[1]).sort().map((k) => [{ type: 'text', value: k }]); }
+      else assert.ok(sql.startsWith('CREATE TABLE IF NOT EXISTS kv'), `unexpected SQL ${sql}`);
+      results.push({ type: 'ok', response: { type: 'execute', result: { cols: [], rows: out } } });
+    }
+    return new Response(JSON.stringify({ baton: null, results }), { status: 200 });
+  };
+  return { f, rows, seen };
+}
+async function storeContract(store) {
+  assert.equal(await store.get('rec/none'), null);
+  await store.set('rec/A', { id: 'A', note: "it's \"quoted\" ✓" });
+  await store.set('rec/B', { id: 'B' });
+  await store.set('team', [{ id: 'T-1' }]);
+  await store.set('rec/A', { id: 'A', note: 'changed' });
+  assert.deepEqual(await store.get('rec/A'), { id: 'A', note: 'changed' });
+  assert.deepEqual(await store.list('rec/'), ['rec/A', 'rec/B']);
+  assert.deepEqual(await store.list('re%'), []);
+  await store.delete('rec/A');
+  assert.deepEqual(await store.list('rec/'), ['rec/B']);
+  assert.deepEqual(await store.get('team'), [{ id: 'T-1' }]);
+}
+
+test('the CRM data lives in a SQL database: Turso over HTTPS, or a SQLite file locally', async (t) => {
+  const turso = fakeTurso();
+  await storeContract(tursoStore({ url: 'libsql://quotehawk-me.turso.io', token: 'tok' }, turso.f));
+  assert.ok(turso.seen.every((c) => c.url === 'https://quotehawk-me.turso.io/v2/pipeline' && c.auth === 'Bearer tok'));
+  await assert.rejects(tursoStore({ url: 'https://x.turso.io', token: 'bad' }, async () => new Response('no', { status: 401 })).get('k'), /answered 401/);
+
+  // the whole API works on top of it, and the data is in the table
+  const store = tursoStore({ url: 'https://x.turso.io', token: 't' }, fakeTurso().f);
+  const call = async (path, { body, headers } = {}) => { const res = await handle(new Request(`http://x/api/${path}`, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) }), { store, env: crm, now: 1e12 }); return { status: res.status, data: await res.json() }; };
+  const q = (await call('quotes', { body: person })).data;
+  const admin = await adminOf(call);
+  assert.equal((await call('admin/records', { headers: admin })).data[0].id, q.id);
+
+  // storeFor picks the database only when both settings exist
+  assert.ok(storeFor({ TURSO_DATABASE_URL: 'https://x', TURSO_AUTH_TOKEN: 't' }, () => assert.fail('blobs not needed')));
+  assert.deepEqual(Object.keys(storeFor({}, () => ({ get() {}, setJSON() {}, delete() {}, list() {} }))), ['get', 'set', 'delete', 'list']);
+
+  let sqlite; try { sqlite = await sqliteStore(':memory:'); } catch { t.diagnostic('node:sqlite not available on this Node version'); }
+  if (sqlite) await storeContract(sqlite);
 });
