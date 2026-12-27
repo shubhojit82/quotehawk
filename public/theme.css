@@ -53,23 +53,23 @@ quote-demo{display:block}
 .qd-journey{display:flex;gap:4px;margin-bottom:12px}
 .qd-journey span{flex:1;text-align:center;font-size:10px;font-weight:700;padding:4px 0;border-radius:6px;background:rgba(255,255,255,.06);color:#93a4c4}
 .qd-journey .done{color:#3df2a4}.qd-journey .now{background:linear-gradient(90deg,#3ee7ff,#9d6bff);color:#04101c}
-.qd-stage{min-height:420px}
-.qd-who{font-size:12px;font-weight:700;color:#3ee7ff;margin:14px 0 6px}
-.qd-stage h4{font-size:22px;margin:0 0 14px}
-.qd-item{border:1px solid rgba(110,190,255,.25);background:rgba(3,7,18,.7);border-radius:12px;padding:12px 14px;margin-bottom:9px;font-size:14px;animation:qdin .4s ease-out both}
-.qd-stars{color:#ffc857;font-size:24px;letter-spacing:4px}
-.qd-road{position:relative;height:54px;font-size:30px;border-bottom:2px dashed rgba(110,190,255,.4);margin-top:12px}
-.qd-road i{position:absolute;left:0;bottom:4px;transform:scaleX(-1);animation:qddrive 2.6s ease-in-out both}.qd-road b{position:absolute;right:0;bottom:4px}
-@keyframes qddrive{to{left:calc(100% - 82px)}}
-.qd-paid{width:max-content;margin:18px auto;border:4px solid #3df2a4;color:#3df2a4;font-size:34px;font-weight:800;padding:4px 24px;border-radius:12px;transform:rotate(-8deg);animation:qdstamp .5s 2s both}
-@keyframes qdstamp{from{opacity:0;transform:scale(2.2) rotate(-8deg)}}
+/* Card flip: the back shows what happens after the request is sent */
+.qd-flip{perspective:1400px}
+.qd-in{position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.qd-flip.flipped .qd-in{transform:rotateY(180deg)}
+.qd-front,.qd-back{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.qd-back{position:absolute;inset:0;transform:rotateY(180deg);overflow:auto}
+.qd-back h4{font-size:21px;margin:6px 0 12px}
+.qd-bstep{color:#3ee7ff}
+.qd-tl{list-style:none;margin:0;padding:0}
+.qd-tl li{position:relative;display:grid;grid-template-columns:30px 1fr;gap:12px;padding:7px 0;opacity:.3;transition:opacity .5s}
+.qd-tl li.on{opacity:1}
+.qd-tl li:not(:last-child)::before{content:'';position:absolute;left:14px;top:36px;bottom:-5px;width:2px;background:rgba(110,190,255,.25)}
+.qd-tl .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:rgba(255,255,255,.08);color:#93a4c4;transition:background .4s,color .4s}
+.qd-tl li.on .dot{background:#3df2a4;color:#04101c}
+.qd-tl b{display:block;font-size:15px}.qd-tl small{display:block;color:#a9bad8;font-size:12.5px;line-height:1.4}
+.qd-tl em{float:right;font-style:normal;font-size:11px;font-weight:700;color:#3ee7ff;margin-left:8px}
 
-/* Published reviews */
-.qh-reviews{max-width:1120px;margin:30px auto;padding:0 20px;color:#eaf2ff}
-.qh-reviews[hidden]{display:none}
-.qh-reviews div{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.qh-reviews figure{margin:0;padding:20px;border-radius:18px;border:1px solid rgba(110,190,255,.25);background:rgba(18,26,48,.8)}
-.qh-reviews b{color:#ffc857}.qh-reviews blockquote{margin:10px 0}.qh-reviews figcaption{color:#93a4c4}
 
 /* Home sections */
 home-extras{display:block;padding:10px 0 20px}
@@ -89,4 +89,6 @@ a.hx-service:hover{transform:translateY(-6px);border-color:#3ee7ff}
 @media(max-width:900px){.hx-grid{grid-template-columns:repeat(2,1fr)}.hx-two{grid-template-columns:1fr}.hx-sticky{display:block}}
 @media(max-width:480px){.hx-grid{grid-template-columns:1fr}}
 @media print{.hx-sticky{display:none}}
-@media(max-width:900px){.maya-speech-pill{display:none}}
+
+/* Team-only controls never show to customers (their routes are blocked too) */
+#nav-studio,[href="#studio"],[onclick^="openAlertsDrawer"],[onclick^="openBusinessDrawer"],[onclick^="openAppsScriptModal"],[onclick^="state.studioTab"],[onclick="navigateTo('studio')"],[onclick^="simulate"]{display:none!important}

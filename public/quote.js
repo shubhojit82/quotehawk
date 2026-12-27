@@ -15,6 +15,7 @@
       ${q.canReview ? `<div class="row">${q.googleUrl ? `<a class="btn" target="_blank" rel="noopener" href="${esc(q.googleUrl)}">Review us on Google</a>` : ''}
         <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`I used QuoteHawk for a home repair. Get your quote here: ${location.origin}/?ref=${q.id}`)}">Refer a friend</a><button id="copyRef">Copy referral link</button></div>` : ''}
       ${q.canReview ? (q.reminder ? `<p class="tag ok">We will remind you around ${esc(q.reminder)}</p>` : '<p><button id="remind">Remind me to service this in 6 months</button></p>') : ''}
+      <p><a class="btn" href="/account/#claim=${esc(q.id)}.${esc(q.token)}">Track this request in my account</a></p>
       <div class="error" id="err" role="alert"></div>`;
     document.getElementById('remind')?.addEventListener('click', async () => {
       try { draw(await api(`quotes/${id}/remind`, { body: { token } })); }

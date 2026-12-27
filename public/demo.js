@@ -1,9 +1,9 @@
-// Looping product demo in the hero: speak the job, form fills, quote builds, request is sent.
+// Looping product demo in the hero: speak the job, form fills, quote builds, request is sent. The card then flips to show what happens next, from allocation to closure.
 (() => {
   const SCENES = [
-    { say: 'My AC upstairs is blowing warm air.', name: 'David Chen', review: 'Cool air again the same day. Clear price, no surprises.', phone: '(555) 774-2091', items: [['Refrigerant top-up and pressure check', 165], ['Evaporator coil chemical clean', 120]] },
-    { say: 'Kitchen sink is leaking, please replace the valve.', name: 'Sarah Jenkins', review: 'Leak fixed fast and the kitchen was left spotless.', phone: '(555) 390-1180', items: [['Shut-off valve replacement', 115], ['Leak repair and pressure test', 95]] },
-    { say: 'A breaker keeps tripping in the bedroom.', name: 'Marcus Rivera', review: 'Explained the problem, fixed it safely. Would call again.', phone: '(555) 482-9104', items: [['AFCI breaker replacement', 95], ['Electrical panel inspection', 145]] }
+    { say: 'My AC upstairs is blowing warm air.', name: 'David Chen', trade: 'HVAC', phone: '(555) 774-2091', items: [['Refrigerant top-up and pressure check', 165], ['Evaporator coil chemical clean', 120]] },
+    { say: 'Kitchen sink is leaking, please replace the valve.', name: 'Sarah Jenkins', trade: 'plumbing', phone: '(555) 390-1180', items: [['Shut-off valve replacement', 115], ['Leak repair and pressure test', 95]] },
+    { say: 'A breaker keeps tripping in the bedroom.', name: 'Marcus Rivera', trade: 'electrical', phone: '(555) 482-9104', items: [['AFCI breaker replacement', 95], ['Electrical panel inspection', 145]] }
   ];
   let scene = 0, narrate = false, paused = false;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,10 +11,11 @@
   class QuoteDemo extends HTMLElement {
     connectedCallback() {
       this.innerHTML = `
-        <div class="qd" role="img" aria-label="Demo: a customer describes a problem and gets an itemized quote">
+        <div class="qd-flip" role="img" aria-label="Demo: a customer describes a problem and gets an itemized quote, then the card flips to show the request being allocated to a technician and followed through to closure">
+        <div class="qd-in">
+        <div class="qd qd-front">
           <div class="qd-top"><span class="qd-live">● Demo · sample story</span><span class="qd-step"></span></div>
           <div class="qd-journey"><span>Ask</span><span>Quote</span><span>Schedule</span><span>Fix</span><span>Pay</span><span>Review</span><span>Refer</span></div>
-          <div class="qd-stage" hidden></div>
           <div class="qd-form">
           <div class="qd-voice"><div class="qd-orb"></div><div class="qd-wave">${'<i></i>'.repeat(18)}</div></div>
           <div class="qd-field qd-job"><small>The job</small><span></span></div>
@@ -24,6 +25,14 @@
           <div class="qd-btn qd-send">Submit request</div>
           </div>
           <div class="qd-bar"><i></i></div>
+        </div>
+        <div class="qd qd-back" aria-hidden="true">
+          <div class="qd-top"><span class="qd-live">● What happens next</span><span class="qd-bstep"></span></div>
+          <h4>Your request never sits idle</h4>
+          <ol class="qd-tl"></ol>
+          <div class="qd-bar"><i></i></div>
+        </div>
+        </div>
         </div>
         <div class="qd-controls"><button type="button" data-a="sound"></button><button type="button" data-a="pause"></button></div>`;
       this.onclick = (e) => {
@@ -41,7 +50,7 @@
     }
     speak(text) {
       // stay quiet when another screen (e.g. Maya) is covering the demo
-      if (!narrate || !window.speechSynthesis || window.state?.mayaOpen) return;
+      if (!narrate || !window.speechSynthesis || window.QHMaya?.isOpen()) return;
       speechSynthesis.cancel();
       speechSynthesis.speak(new SpeechSynthesisUtterance(text));
     }
@@ -67,21 +76,24 @@
       return fin;
     }
     chapter(n) { this.querySelectorAll('.qd-journey span').forEach((e, i) => { e.className = i < n ? 'done' : i === n ? 'now' : ''; }); }
-    // what happens after the request reaches the business
-    acts(s, total) {
+    // what happens after the request reaches the business: from allocation to closure
+    steps(s, total) {
       const first = s.name.split(' ')[0];
-      const card = (who, title, rows, extra = '') => `<div class="qd-who">${who}</div><h4>${title}</h4>${rows.map((r, i) => `<div class="qd-item" style="animation-delay:${0.4 + i * 0.7}s">${r}</div>`).join('')}${extra}`;
       return [
-        [2, 'Team CRM: confirmed and scheduled', 'The team gets the request, calls back and books a visit.', card('📊 Team dashboard', 'New request in Delivery', [`🔔 ${s.name} · ${total}`, '📞 Called and confirmed', '📅 Visit booked: Tuesday 10:00', '💬 Reminder message ready'])],
-        [3, 'On site: fixing the job', `The technician arrives at ${first}'s home and fixes the problem.`, card('🏠 At the customer', 'Technician on the way', ['🚚 Arrived on time', '🔧 Work in progress', '✅ Tested and completed'], '<div class="qd-road"><i>🚚</i><b>🏠</b></div>')],
-        [4, 'Payment received', 'The invoice is sent and the customer pays.', card('💳 Payment', `Invoice ${total}`, ['📨 Invoice sent', '💵 Customer pays by their preferred method', '✅ Team marks it paid'], '<div class="qd-paid">PAID</div>')],
-        [5, 'Happy customer review', `${first} leaves a review, and can post it on Google too.`, card('⭐ Customer', 'How did we do?', ['<span class="qd-stars">★★★★★</span>', `“${s.review}”`, '🌐 Also posted on Google by the customer', '✅ Approved and published on the website'])],
-        [6, 'Referring friends', `${first} shares a referral link, and a friend asks for a quote.`, card('🤝 Refer a friend', 'Share the love', [`🔗 ${first} sends a referral link`, '📱 A friend opens it on WhatsApp', '✨ New lead, marked as referred'])]
+        ['Request received', 'Now', `${first}'s request lands in the team CRM and the team is alerted.`],
+        ['Technician assigned', 'When the visit is booked', `A free ${s.trade} technician with the right skills is assigned to the time you pick. Nobody is double booked.`],
+        ['Visit confirmed', 'Minutes later', `${first} gets a text and email with the time and an add-to-calendar link.`],
+        ['Fixed on site', 'Visit day', 'The technician arrives and completes the job.'],
+        ['Paid', 'Same day', `Invoice ${total} is sent and paid.`],
+        ['Closed with a review', 'After the job', `${first} leaves a review, and can refer a friend.`]
       ];
     }
     reset() {
-      this.q('.qd-stage').hidden = true;
-      this.q('.qd-form').hidden = false;
+      this.q('.qd-flip').classList.remove('flipped');
+      this.q('.qd-back').setAttribute('aria-hidden', 'true');
+      this.q('.qd-tl').innerHTML = '';
+      this.q('.qd-back .qd-bar i').style.width = '0';
+      this.q('.qd-bstep').textContent = '';
       this.querySelectorAll('.qd-field span').forEach((e) => { e.textContent = ''; });
       this.q('.qd-lines').innerHTML = '';
       this.q('.qd-total b').textContent = '';
@@ -137,17 +149,24 @@
           this.step('Request sent', 36);
           this.speak('Request received. The team will follow up.');
           await this.wait(1800, run);
-          this.q('.qd-form').hidden = true;
-          const stage = this.q('.qd-stage');
-          stage.hidden = false;
-          let pct = 36;
-          for (const [chapter, title, line, html] of this.acts(s, formatMoney(fin.total))) {
-            this.chapter(chapter);
-            this.step(title, (pct += 12.8));
-            stage.innerHTML = html;
-            this.speak(line);
-            await this.wait(narrate ? 5200 : 4200, run);
+          const steps = this.steps(s, formatMoney(fin.total));
+          const list = this.q('.qd-tl');
+          list.innerHTML = steps.map(([title, when, line], i) => `<li><span class="dot">${i + 1}</span><div><em>${when}</em><b>${title}</b><small>${line}</small></div></li>`).join('');
+          this.q('.qd-flip').classList.add('flipped');
+          this.q('.qd-back').setAttribute('aria-hidden', 'false');
+          await this.wait(1100, run);
+          for (const [i, [title, , line]] of steps.entries()) {
+            const li = list.children[i];
+            li.classList.add('on');
+            li.querySelector('.dot').textContent = '✓';
+            this.q('.qd-bstep').textContent = `${i + 1} of ${steps.length}`;
+            this.q('.qd-back .qd-bar i').style.width = `${((i + 1) / steps.length) * 100}%`;
+            this.speak(`${title}. ${line}`);
+            await this.wait(narrate ? 4200 : 2300, run);
           }
+          await this.wait(2200, run);
+          this.q('.qd-flip').classList.remove('flipped');
+          await this.wait(1000, run);
           scene++;
         }
       } catch (e) { if (e !== 0) console.error(e); }

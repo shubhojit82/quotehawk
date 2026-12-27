@@ -81,7 +81,7 @@
       b.disabled = true;
       try {
         await api(`quotes/${q.id}/submit`, { body: { token: q.token, items: q.quote.items.map((i) => ({ code: i.code, qty: i.qty })), preferred: $('when').value, address: $('addr').value, website: $('website').value } });
-        out.innerHTML = `<h2>Request received ✓</h2><p>Reference <b>${esc(q.id)}</b>. We will contact you to confirm.</p><p class="muted">If you smell gas or see sparks or flooding, leave the area if needed and call emergency services.</p><p><a class="btn" href="/quote#${esc(q.id)}.${esc(q.token)}">View your quote</a></p>`;
+        out.innerHTML = `<h2>Request received ✓</h2><p>Reference <b>${esc(q.id)}</b>. We will contact you to confirm.</p><p class="muted">If you smell gas or see sparks or flooding, leave the area if needed and call emergency services.</p><p class="row"><a class="btn" href="/quote#${esc(q.id)}.${esc(q.token)}">View your quote</a><a class="btn primary" href="/account/#claim=${esc(q.id)}.${esc(q.token)}">Track this request</a></p>`;
       } catch (x) { err.textContent = x.message; b.disabled = false; }
     }
   });
