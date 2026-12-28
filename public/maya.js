@@ -182,11 +182,32 @@
   let rec = null, queued = 0;
   const status = (t) => { $('qm-status').textContent = t; $('qm-status').hidden = !t; };
   const hush = () => { if (rec) { const r = rec; rec = null; try { r.abort(); } catch {} } $('qm-mic')?.classList.remove('on'); };
-  function stopVoice() { queued = 0; hush(); try { speechSynthesis.cancel(); } catch {} status(''); }
-  function speak(text) {
+  let clip = null; // the shared server voice, when TTS_API_KEY is set (the same voice as the phone agent)
+  function stopVoice() { queued = 0; hush(); try { speechSynthesis.cancel(); } catch {} if (clip) { clip.onended = clip.onerror = null; clip.pause(); clip = null; } status(''); }
+  // the friendliest female voice this device has, in the visitor's language
+  const SWEET = /Aria|Jenny|Ava\b|Samantha|Allison|Serena|Karen|Moira|Tessa|Zira|Google US English|Google UK English Female|Female/i, MALE = /\b(Male|David|Mark|Alex|Daniel|Fred|Tom|Guy|Ryan)\b/i;
+  function sweetVoice() {
+    const lang = (navigator.language || 'en-US').slice(0, 2).toLowerCase();
+    const all = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang) && !MALE.test(v.name));
+    return all.find((v) => /Natural|Neural|Online/i.test(v.name) && SWEET.test(v.name)) || all.find((v) => SWEET.test(v.name)) || all[0];
+  }
+  try { speechSynthesis.getVoices(); } catch {} // starts loading the voice list
+  function speak(text, backup) {
+    text = text && text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim(); // no emoji read aloud
     if (!canTalk || st.mode !== 'talk' || !st.open || !text) return;
     hush();
+    const done = () => { if (--queued <= 0) { queued = 0; listen(); } };
+    if (!backup && contact?.tts && text.length <= 400) { // Maya's own voice, the same as on the phone; the browser voice is the backup
+      queued++; status('Maya is speaking…');
+      const a = (clip = new Audio(`/api/tts?text=${encodeURIComponent(text)}`));
+      a.onended = () => { if (clip === a) { clip = null; done(); } };
+      a.onerror = () => { if (clip === a) { clip = null; queued--; speak(text, true); } };
+      a.play().catch(() => a.onerror?.());
+      return;
+    }
     const u = new SpeechSynthesisUtterance(text);
+    const v = sweetVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+    u.pitch = 1.15; u.rate = 0.95; // a little higher and slower: warm and friendly
     queued++; status('Maya is speaking…');
     u.onend = u.onerror = () => { if (--queued <= 0) { queued = 0; listen(); } };
     speechSynthesis.speak(u);
@@ -270,12 +291,12 @@
     }
     if (st.step === 'scope') {
       d.scope = text; st.step = 'where';
-      return bot('Almost done! What is your location or preferred timing, plus a phone number or email so we can send your quote link?');
+      return bot('Almost done! What is your location or preferred timing, plus your email (required, we send your confirmation there) and, if you like, a phone number for text updates?');
     }
     if (st.step === 'where') {
       const email = text.match(/[^\s@]+@[^\s@]+\.[^\s@]+/)?.[0] || '';
       const phone = text.replace(email, '').match(/\+?\d[\d\s\-().]{6,}\d/)?.[0].trim() || '';
-      if (!email && !phone) return bot('I still need a phone number or an email so the team can reach you.');
+      if (!email) return bot('I still need your email address so I can send your confirmation. You can add a phone number too.');
       d.where = text.replace(email, '').replace(phone, '').replace(/^[\s,;—-]+|[\s,;—-]+$/g, '').slice(0, 200);
       Object.assign(d, { email, phone });
       return price();

@@ -1,0 +1,245 @@
+/* Dream-world layer for the landing page (pairs with dream.js). Visuals and motion only; content is untouched. */
+
+/* ---------- ambience: aurora, sparkles, hawk, story rail ---------- */
+#dz-sky,#dz-hawk,#dz-rail{display:none}
+body.dz-home #dz-sky{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;translate:0 calc(var(--sy,0) * -.04px)}
+.au{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(80px);opacity:.34;animation:dzdrift 26s ease-in-out infinite alternate}
+.au.a1{left:-18%;top:-16%;background:radial-gradient(circle,#3ee7ff,transparent 65%)}
+.au.a2{right:-22%;top:34%;background:radial-gradient(circle,#9d6bff,transparent 65%);animation-duration:32s;animation-delay:-8s}
+.au.a3{left:18%;bottom:-34%;opacity:.2;background:radial-gradient(circle,#ff6b4a,transparent 65%);animation-duration:38s;animation-delay:-16s}
+.dz-sparks i{position:absolute;bottom:-12px;border-radius:50%;background:#aef4ff;box-shadow:0 0 8px #3ee7ff;opacity:0;animation:dzrise linear infinite}
+body.dz-home #dz-hawk{display:block;position:fixed;left:0;top:0;width:90px;z-index:30;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 10px rgba(62,231,255,.75))}
+#dz-hawk svg{display:block;width:100%;height:auto;overflow:visible}
+.hk-wl,.hk-wr{transform-origin:50px 32px;animation:dzflap .45s ease-in-out infinite alternate}
+body.dz-home #dz-rail{display:flex;position:fixed;right:12px;top:50%;translate:0 -50%;z-index:35;flex-direction:column;align-items:flex-end;gap:12px;padding:4px 0}
+.dz-track{position:absolute;right:5px;top:0;bottom:0;width:2px;border-radius:2px;background:rgba(110,190,255,.2)}
+.dz-track b{display:block;width:100%;height:var(--p,0%);border-radius:2px;background:linear-gradient(#3ee7ff,#9d6bff);box-shadow:0 0 8px #3ee7ff}
+#dz-rail a{position:relative;z-index:1;display:block;width:22px;height:16px;text-decoration:none}
+#dz-rail a i{position:absolute;right:0;top:2px;width:12px;height:12px;border-radius:50%;background:#0b1226;border:2px solid rgba(110,190,255,.55);transition:transform .25s,background .25s,box-shadow .25s}
+#dz-rail a span{position:absolute;right:24px;top:-2px;opacity:0;translate:8px 0;white-space:nowrap;padding:3px 10px;border-radius:99px;font:600 12px Inter,system-ui,sans-serif;color:#eaf2ff;background:rgba(10,16,34,.92);border:1px solid rgba(110,190,255,.35);transition:opacity .2s,translate .2s;pointer-events:none}
+#dz-rail a:hover span,#dz-rail a:focus-visible span{opacity:1;translate:0 0}
+#dz-rail a.on i{transform:scale(1.35);background:#3ee7ff;border-color:#9d6bff;box-shadow:0 0 12px #3ee7ff}
+
+/* ---------- chapters and floating bubbles ---------- */
+.dz-chap{display:flex;align-items:center;gap:14px;width:100%;max-width:1180px;margin:46px auto 4px;padding:0 20px}
+.hx .dz-chap{padding:0;margin-top:40px}
+.dz-chap span{padding:4px 11px;border-radius:99px;font:800 12px ui-monospace,Menlo,monospace;color:#04101c;background:linear-gradient(90deg,#3ee7ff,#9d6bff);box-shadow:0 0 16px rgba(62,231,255,.45)}
+.dz-chap i{flex:1;height:1px;background:linear-gradient(90deg,rgba(62,231,255,.7),transparent)}
+.dz-chap b{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93a4c4}
+.dz-sec{position:relative}
+.dz-sec>:not(.dz-bub){position:relative;z-index:1}
+.dz-bub{position:absolute!important;inset:0;overflow:hidden;pointer-events:none;z-index:0!important}
+.dz-bub i{position:absolute;border-radius:50%;border:1px solid rgba(62,231,255,.22);background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.14),rgba(62,231,255,.05) 55%,transparent 70%);animation:dzfloat ease-in-out infinite alternate}
+.hx-card{position:relative}
+
+/* ---------- scroll reveal (individual transform props so tilt keeps working) ---------- */
+.dz-rv{opacity:0;translate:0 50px;scale:.95;filter:blur(8px)}
+tr.dz-rv{translate:none;scale:none}
+.dz-rv.dz-in{opacity:1;translate:0 0;scale:1;filter:blur(0);
+  transition:opacity .8s ease calc(var(--i,0) * 90ms),translate .85s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * 90ms),scale .85s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * 90ms),filter .8s ease calc(var(--i,0) * 90ms)}
+
+/* ---------- glass cards over the dream backdrop ---------- */
+#app-root .dz-sec .card{background:linear-gradient(160deg,rgba(24,34,64,.9),rgba(10,15,34,.92));border:1px solid rgba(110,190,255,.28);color:#eaf2ff;box-shadow:0 24px 60px -28px rgba(62,231,255,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+#app-root .dz-sec .card h2,#app-root .dz-sec .card h3{color:#eaf2ff}
+#app-root .dz-sec .card p{color:#a9bad8!important}
+#app-root .dz-sec .card .mono{color:#ff9b7a!important}
+#app-root .dz-sec .card .mono[style*="slate"]{color:#a9bad8!important}
+#app-root .dz-sec .dz-world .btn-navy,#app-root .navy-band .btn-navy{background:linear-gradient(90deg,#3ee7ff,#9d6bff);color:#04101c;border:1px solid transparent;box-shadow:0 0 18px rgba(62,231,255,.35)}
+#app-root .dz-sec .dz-world .btn-ceramic,#app-root .navy-band .btn-ceramic{background:rgba(255,255,255,.06);color:#eaf2ff;border:1px solid rgba(110,190,255,.4);box-shadow:none}
+#app-root .dz-world .btn:hover,#app-root .navy-band .btn:hover{filter:brightness(1.15)}
+
+/* ---------- 3D tilt (set by dream.js) ---------- */
+.dz-t{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px))!important;transition:transform .12s,border-color .2s}
+.dz-t:hover{--ty:-6px;border-color:rgba(62,231,255,.6)}
+#app-root .dz-sec .card.dz-t{background-image:radial-gradient(280px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.1),transparent 60%),linear-gradient(160deg,rgba(24,34,64,.9),rgba(10,15,34,.92))}
+.hx-card.dz-t{background-image:radial-gradient(260px circle at var(--gx,50%) var(--gy,0%),rgba(62,231,255,.14),transparent 60%)}
+
+/* ---------- illustrated scenes ---------- */
+.dz-scene{display:block}
+a.hx-service .dz-scene{width:112px;margin-bottom:2px}
+.sc-old,.sc-new{max-width:300px;margin:-4px auto 10px}
+.sc-step{max-width:210px;margin:-4px auto 10px}
+.sv{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke:#eaf2ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sv *{transform-box:fill-box;transform-origin:center}
+.sv text{stroke:none;font:800 13px Inter,system-ui,sans-serif}
+/* AC */
+.ac-body{fill:rgba(234,242,255,.08);stroke:url(#dzg1);stroke-width:2.5}
+.ac-slot{fill:url(#dzg1);stroke:none;opacity:.55}
+.ac-led{fill:#3df2a4;stroke:none;animation:dzblink 1.6s infinite}
+.ac-wind path{stroke:#3ee7ff;stroke-width:2.5;stroke-dasharray:8 11;animation:dzdash 1.3s linear infinite}
+.ac-wind path:nth-child(2){animation-duration:1.7s;stroke:#9d6bff}
+.ac-wind path:nth-child(3){animation-duration:1.5s}
+.fl{stroke:#eaf2ff;stroke-width:1.3;animation:dzfall 3.2s linear infinite}
+.fl.f2{animation-delay:-1.1s}.fl.f3{animation-delay:-2.2s}
+/* plumbing */
+.pl-pipe{stroke:url(#dzg2);stroke-width:9}
+.pl-nozzle{fill:#9d6bff;stroke:none}
+.pl-knob{fill:#ffc857;stroke:none}
+.pl-drop{fill:#3ee7ff;stroke:none;animation:dzdrop 1.5s ease-in infinite}
+.pl-drop.d2{animation-delay:-.5s}.pl-drop.d3{animation-delay:-1s}
+.pl-pool{fill:rgba(62,231,255,.2);stroke:none}
+.pl-rip{stroke:#3ee7ff;stroke-width:1.3;animation:dzrip 1.5s ease-out infinite}
+/* electrical */
+.el-glow{fill:#ffc857;stroke:none;opacity:.14;animation:dzpulse 2.4s ease-in-out infinite}
+.el-bulb{fill:rgba(255,200,87,.14);stroke:url(#dzg3);stroke-width:2.5}
+.el-bolt{fill:#ffc857;stroke:none;animation:dzflick 2.6s infinite}
+.el-base{fill:#93a4c4;stroke:none}
+.el-sparks path{stroke:#ffc857;animation:dzflick 1.9s infinite}
+/* painting */
+.pt-wall{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.3)}
+.pt-stripe{fill:url(#dzg4);stroke:none;transform-origin:left center;animation:dzstripe 3.2s ease-in-out infinite alternate}
+.pt-roller{animation:dzroll 3.2s ease-in-out infinite alternate}
+.pt-r{fill:url(#dzg3);stroke:none}
+.pt-h{stroke:#93a4c4;stroke-width:3}
+.pt-grip{fill:#9d6bff;stroke:none}
+.pt-dr{fill:#ff6b4a;stroke:none;animation:dzdrop 2.2s ease-in infinite}
+/* old way */
+.o-moon{fill:#ffc857;stroke:none;opacity:.85}
+.o-star{fill:#eaf2ff;stroke:none;animation:dzblink 2.4s infinite}.o-star.s2{animation-delay:-.8s}.o-star.s3{animation-delay:-1.6s}
+.o-paper rect{fill:rgba(255,255,255,.07);stroke:rgba(255,107,74,.75)}
+.o-paper path{stroke:rgba(255,255,255,.4)}
+.o-paper{animation:dzdriftp 5s ease-in-out infinite alternate}.o-paper.p2{animation-duration:6.5s;animation-direction:alternate-reverse}
+.o-chat rect{fill:rgba(255,255,255,.08);stroke:#93a4c4}
+.o-chat circle{fill:#93a4c4;stroke:none;animation:dzblink 1.2s infinite}
+.o-chat circle:nth-child(3){animation-delay:.2s}.o-chat circle:nth-child(4){animation-delay:.4s}
+.o-chat path{stroke:#93a4c4}
+.o-chat{animation:dzbobs 3.5s ease-in-out infinite alternate}.o-chat.c2{animation-delay:-1.7s}
+.o-stamp{animation:dzstamp 2.4s ease-in-out infinite}
+.o-stamp rect{fill:rgba(255,107,74,.14);stroke:#ff6b4a;stroke-width:2}
+.o-stamp text{fill:#ff6b4a}
+/* new way */
+.n-line{stroke:#3ee7ff;stroke-width:2;stroke-dasharray:6 8;animation:dzdash2 1.2s linear infinite}
+.n-node>circle:first-child{fill:rgba(62,231,255,.1);stroke:#3ee7ff;animation:dznode 4s ease-in-out infinite}
+.n-node.b>circle:first-child{animation-delay:1s}.n-node.c>circle:first-child{animation-delay:2s}.n-node.d>circle:first-child{animation-delay:3s}
+.n-node.d>circle:nth-child(2){stroke:#ffc857}
+.n-node text{fill:#3df2a4;font-size:20px}
+.n-check{stroke:#3df2a4;stroke-width:3;stroke-dasharray:22;animation:dzcheck 4s ease-in-out infinite;animation-delay:1.6s}
+/* steps */
+.st-bars rect{fill:url(#dzg1);stroke:none;animation:dzbar 1s ease-in-out infinite alternate;animation-delay:calc(var(--k) * -.12s)}
+.st-mic rect{fill:rgba(62,231,255,.12);stroke:#eaf2ff}
+.st-ring{stroke:#3ee7ff;animation:dzring 2.4s ease-out infinite}.st-ring.r2{animation-delay:-1.2s}
+.st-phone{fill:rgba(255,255,255,.06);stroke:#eaf2ff;stroke-width:2.5}
+.st-screen{fill:rgba(62,231,255,.08);stroke:none}
+.st-sign{stroke:#3df2a4;stroke-dasharray:130;animation:dzsign 3.6s ease-in-out infinite}
+.st-lineS{stroke:rgba(255,255,255,.35)}
+.st-ok circle{fill:#3df2a4;stroke:none}.st-ok path{stroke:#04101c;stroke-width:2}
+.st-ok{animation:dzpop 3.6s ease-in-out infinite}
+.st-doc{fill:rgba(255,255,255,.06);stroke:#eaf2ff;stroke-width:2.5}
+.st-coin{fill:url(#dzg3);stroke:none;animation:dzcoin 3s ease-in infinite}
+.st-paid{animation:dzpop 3s ease-in-out infinite;animation-delay:.5s}
+.st-paid rect{fill:rgba(61,242,164,.14);stroke:#3df2a4;stroke-width:2}.st-paid text{fill:#3df2a4}
+.st-paid{rotate:-8deg}
+
+/* ---------- floating icon orbs, callback phone, question marks ---------- */
+.dz-orb{position:relative;display:grid;place-items:center;width:58px;height:58px;margin-bottom:6px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.28),rgba(62,231,255,.16) 45%,rgba(157,107,255,.18));border:1px solid rgba(110,190,255,.35);box-shadow:0 0 22px rgba(62,231,255,.28),inset 0 0 12px rgba(255,255,255,.1)}
+.dz-orb::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px dashed rgba(62,231,255,.45);animation:dzspin2 12s linear infinite}
+.dz-orb span{display:block;animation:dzbob 4.5s ease-in-out infinite}
+.dz-ring{position:absolute;right:14px;top:12px;width:62px;height:62px;pointer-events:none}
+.dz-ring+h3{padding-right:62px}
+.ph path{fill:url(#dzg2);stroke:none}
+.ph{animation:dzshake 2.4s ease-in-out infinite}
+.ph-w{stroke:#3ee7ff;stroke-width:3;animation:dzblink 1.6s infinite}.ph-w.w2{animation-delay:.3s}
+.dz-qs{position:absolute;right:14px;top:8px;width:90px;height:40px;pointer-events:none}
+.dz-qs i{position:absolute;top:0;font:800 22px Inter,system-ui,sans-serif;font-style:normal;color:rgba(62,231,255,.55);text-shadow:0 0 10px #3ee7ff;animation:dzbob 3.6s ease-in-out infinite}
+.dz-qs i:nth-child(1){right:0}.dz-qs i:nth-child(2){right:28px;top:10px;animation-delay:-1.2s;color:rgba(157,107,255,.7)}.dz-qs i:nth-child(3){right:56px;animation-delay:-2.4s}
+
+/* ---------- old way -> new way ---------- */
+.dz-split{position:relative}
+.dz-portal{position:absolute;left:50%;top:84px;width:64px;height:64px;translate:-50% -50%;z-index:3;pointer-events:none;display:grid;place-items:center}
+.dz-portal i{position:absolute;inset:0;border-radius:50%;border:2px solid #3ee7ff;border-right-color:transparent;border-bottom-color:#9d6bff;box-shadow:0 0 18px rgba(62,231,255,.6);animation:dzspin2 3s linear infinite}
+.dz-portal i+i{inset:9px;border-color:#9d6bff transparent #3ee7ff;animation-direction:reverse;animation-duration:2.2s}
+.dz-portal b{font:800 22px Inter,system-ui,sans-serif;color:#eaf2ff;text-shadow:0 0 12px #3ee7ff}
+
+/* ---------- steps joined by a travelling light ---------- */
+.dz-steps{position:relative}
+.dz-path{position:absolute;left:0;right:0;top:-1px;height:2px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(62,231,255,.5),transparent)}
+.dz-path i{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:#3ee7ff;box-shadow:0 0 14px 4px #3ee7ff;animation:dztravel 6s ease-in-out infinite}
+
+/* ---------- globe ---------- */
+.dz-world{position:relative}
+.dz-globe{position:absolute;right:26px;top:14px;width:150px;height:150px;perspective:700px;pointer-events:none}
+.gl{position:absolute;inset:25px;border-radius:50%;transform-style:preserve-3d;animation:dzglobe 14s linear infinite;background:radial-gradient(circle at 35% 30%,rgba(62,231,255,.3),rgba(157,107,255,.12) 62%,transparent 72%)}
+.gl i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(62,231,255,.55);box-shadow:inset 0 0 16px rgba(62,231,255,.18)}
+.gl i:nth-child(2){transform:rotateY(45deg)}.gl i:nth-child(3){transform:rotateY(90deg)}.gl i:nth-child(4){transform:rotateY(135deg)}
+.dz-globe .orb{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;display:grid;place-items:center;border-radius:50%;font:800 13px Inter,system-ui,sans-serif;color:#3ee7ff;background:rgba(5,7,15,.85);border:1px solid #3ee7ff;box-shadow:0 0 10px rgba(62,231,255,.6);--r:68px;animation:dzorbit 9s linear infinite}
+.orb.o2{--r:54px;animation-duration:12s;animation-delay:-3s;animation-direction:reverse;color:#9d6bff;border-color:#9d6bff}
+.orb.o3{--r:72px;animation-duration:15s;animation-delay:-6s;color:#ffc857;border-color:#ffc857}
+.orb.o4{--r:60px;animation-duration:10s;animation-delay:-8s;animation-direction:reverse;color:#3df2a4;border-color:#3df2a4}
+@media(min-width:900px){.dz-world>div:first-child{padding-right:170px}}
+
+/* ---------- comparison table ---------- */
+#app-root .dz-sec .table-wrap{background:linear-gradient(160deg,rgba(24,34,64,.9),rgba(10,15,34,.92));border:1px solid rgba(110,190,255,.28);color:#c9d6ee;box-shadow:0 24px 60px -28px rgba(62,231,255,.5)}
+#compare-section th{background:rgba(255,255,255,.04);color:#93a4c4;border-bottom-color:rgba(110,190,255,.22)}
+#compare-section td{color:#c9d6ee;border-bottom-color:rgba(110,190,255,.14);transition:background .2s}
+#compare-section td strong{color:#eaf2ff}
+#compare-section tbody tr:hover td{background:rgba(255,255,255,.04)}
+#compare-section .dz-hl{background:linear-gradient(180deg,rgba(62,231,255,.12),rgba(157,107,255,.1));box-shadow:inset 1px 0 0 rgba(62,231,255,.4),inset -1px 0 0 rgba(62,231,255,.4)}
+#compare-section th.dz-hl{color:#3ee7ff}
+#compare-section tbody tr:hover td.dz-hl{background:linear-gradient(180deg,rgba(62,231,255,.2),rgba(157,107,255,.16))}
+#compare-section .badge-emerald{background:rgba(61,242,164,.14);color:#3df2a4;box-shadow:0 0 12px rgba(61,242,164,.25)}
+#compare-section .badge-emerald::before{content:'✓ '}
+#compare-section td.dz-no{color:#ff8f9f}
+#compare-section td.dz-no::before{content:'✕ '}
+
+/* ---------- call to action ---------- */
+#app-root .dz-sec .navy-band{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(120deg,#0d1a3a,#2a1560,#0b3a52,#0d1a3a);background-size:300% 300%;animation:dzgrad 14s ease infinite;border:1px solid rgba(110,190,255,.35);box-shadow:0 30px 80px -24px rgba(157,107,255,.6)}
+.navy-band::after{content:'';position:absolute;inset:-60%;z-index:0;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 72%,rgba(62,231,255,.2) 86%,transparent 100%);animation:dzspin2 12s linear infinite}
+.navy-band>div:not(.dz-cubes){position:relative;z-index:2}
+.navy-band .btn-primary{animation:dzbtn 2.4s ease-in-out infinite}
+.dz-cubes{position:absolute;inset:0;z-index:1;perspective:600px;pointer-events:none}
+.cube{position:absolute;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:dzcube 16s linear infinite}
+.cube s{position:absolute;inset:0;border:1.5px solid rgba(62,231,255,.55);background:rgba(62,231,255,.07);box-shadow:inset 0 0 12px rgba(62,231,255,.2)}
+.cube s:nth-child(1){transform:translateZ(var(--h))}
+.cube s:nth-child(2){transform:rotateY(90deg) translateZ(var(--h))}
+.cube s:nth-child(3){transform:rotateY(180deg) translateZ(var(--h))}
+.cube s:nth-child(4){transform:rotateY(270deg) translateZ(var(--h))}
+.cube s:nth-child(5){transform:rotateX(90deg) translateZ(var(--h))}
+.cube s:nth-child(6){transform:rotateX(-90deg) translateZ(var(--h))}
+.cube.c1{--s:56px;--h:28px;right:40%;top:16%}
+.cube.c2{--s:34px;--h:17px;right:6%;top:62%;animation-duration:11s;animation-direction:reverse}
+.cube.c3{--s:42px;--h:21px;left:3%;top:58%;animation-duration:20s}
+.dz-halo{position:absolute;right:-70px;top:50%;width:280px;height:280px;translate:0 -50%;border-radius:50%;background:radial-gradient(circle,rgba(157,107,255,.55),transparent 65%);animation:dzpulse 4s ease-in-out infinite}
+
+/* ---------- keyframes ---------- */
+@keyframes dzdrift{to{translate:8vw 6vh;scale:1.12}}
+@keyframes dzrise{0%{translate:0 0;opacity:0}12%{opacity:.85}100%{translate:0 -110vh;opacity:0}}
+@keyframes dzflap{to{transform:scaleY(.5)}}
+@keyframes dzfloat{to{translate:14px -26px;scale:1.12}}
+@keyframes dzdash{to{stroke-dashoffset:-19}}
+@keyframes dzdash2{to{stroke-dashoffset:-14}}
+@keyframes dzfall{0%{translate:0 -6px;rotate:0deg;opacity:0}20%{opacity:1}100%{translate:0 26px;rotate:180deg;opacity:0}}
+@keyframes dzblink{50%{opacity:.25}}
+@keyframes dzdrop{0%{translate:0 -4px;opacity:0}15%{opacity:1}100%{translate:0 24px;opacity:0}}
+@keyframes dzrip{0%{scale:.3;opacity:1}100%{scale:3;opacity:0}}
+@keyframes dzpulse{50%{opacity:.4;scale:1.08}}
+@keyframes dzflick{0%,100%{opacity:1}8%{opacity:.35}12%{opacity:1}55%{opacity:.8}60%{opacity:.3}64%{opacity:1}}
+@keyframes dzstripe{from{scale:.3 1}to{scale:1 1}}
+@keyframes dzroll{from{translate:0 0}to{translate:70px 0}}
+@keyframes dzdriftp{from{translate:-4px 2px;rotate:-4deg}to{translate:6px -4px;rotate:5deg}}
+@keyframes dzbobs{to{translate:0 -6px}}
+@keyframes dzstamp{0%,100%{rotate:-8deg;scale:1}50%{rotate:-8deg;scale:1.12}}
+@keyframes dznode{0%,100%{stroke:#3ee7ff;scale:1}12%{stroke:#3df2a4;scale:1.14;fill:rgba(61,242,164,.2)}28%{scale:1}}
+@keyframes dzcheck{0%,20%{stroke-dashoffset:22}40%,100%{stroke-dashoffset:0}}
+@keyframes dzbar{from{scale:1 .5}to{scale:1 2.4}}
+@keyframes dzring{0%{scale:.8;opacity:.8}100%{scale:2.2;opacity:0}}
+@keyframes dzsign{0%,10%{stroke-dashoffset:130}50%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:-130}}
+@keyframes dzpop{0%,45%{scale:0;opacity:0}60%{scale:1.2;opacity:1}72%,90%{scale:1;opacity:1}100%{scale:1;opacity:0}}
+@keyframes dzcoin{0%{translate:0 0;opacity:0}15%{opacity:1}70%{translate:0 62px;opacity:1}100%{translate:0 66px;opacity:0}}
+@keyframes dzspin2{to{rotate:360deg}}
+@keyframes dzbob{50%{translate:0 -6px}}
+@keyframes dzshake{0%,55%,100%{rotate:0deg}60%{rotate:-14deg}66%{rotate:12deg}72%{rotate:-10deg}78%{rotate:8deg}84%{rotate:0deg}}
+@keyframes dztravel{0%{left:0;opacity:0}10%,90%{opacity:1}100%{left:calc(100% - 8px);opacity:0}}
+@keyframes dzglobe{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
+@keyframes dzorbit{from{transform:rotate(0) translateX(var(--r)) rotate(0)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg)}}
+@keyframes dzgrad{50%{background-position:100% 50%}}
+@keyframes dzbtn{50%{box-shadow:0 0 0 8px rgba(62,231,255,.0),0 0 26px rgba(62,231,255,.7)}}
+@keyframes dzcube{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+
+/* ---------- responsive and accessibility ---------- */
+@media(max-width:1279px){body.dz-home #dz-rail{display:none}}
+@media(max-width:899px){.dz-globe,.dz-portal,.dz-cubes,.dz-path{display:none}}
+@media(max-width:759px){body.dz-home #dz-hawk{display:none}.dz-sparks i:nth-child(n+11){display:none}.dz-chap{margin-top:34px}.dz-chap b{letter-spacing:.08em}}
+@media(prefers-reduced-motion:reduce){
+  #dz-sky *,.dz-sec *,.sv *,.hk-wl,.hk-wr,.navy-band,.navy-band::after{animation:none!important}
+  .dz-rv{opacity:1;translate:none;scale:none;filter:none}
+}

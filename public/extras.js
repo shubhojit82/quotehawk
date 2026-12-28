@@ -36,6 +36,7 @@
               <h3>Prefer to talk to a person?</h3><p>Leave your number and we will call you back.</p>
               <input name="name" placeholder="Your name" aria-label="Your name" maxlength="80" required>
               <input name="phone" type="tel" placeholder="Phone number" aria-label="Phone number" maxlength="30" required>
+              <input name="email" type="email" placeholder="Email (we confirm here)" aria-label="Email" maxlength="120" required autocomplete="email">
               <input name="topic" placeholder="What is it about? (optional)" aria-label="Topic" maxlength="200">
               <button>Request a callback</button><p class="hx-msg" role="status"></p>
             </form>
@@ -48,9 +49,9 @@
         const d = Object.fromEntries(new FormData(form));
         form.querySelector('button').disabled = true;
         try {
-          const res = await fetch('/api/intake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: d.name, phone: d.phone, job: `Callback: ${d.topic || 'general question'}`, callback: true, region: state.countryCode, ref: sessionStorage.getItem('qh-ref'), items: [{ description: 'Callback request', qty: 1, unit: 0 }] }) });
+          const res = await fetch('/api/intake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: d.name, phone: d.phone, email: d.email, job: `Callback: ${d.topic || 'general question'}`, callback: true, region: state.countryCode, ref: sessionStorage.getItem('qh-ref'), items: [{ description: 'Callback request', qty: 1, unit: 0 }] }) });
           if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Please try again.');
-          form.reset(); msg.textContent = 'Thanks. We will call you back.';
+          form.reset(); msg.textContent = 'Thanks. We will call you back. A confirmation is on its way to your email and phone.';
         } catch (x) { msg.textContent = x.message; }
         form.querySelector('button').disabled = false;
       });

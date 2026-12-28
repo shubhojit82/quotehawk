@@ -25,3 +25,7 @@
 .invoice .total{color:#0f2537}
 @media(max-width:820px){.acct-auth{grid-template-columns:1fr}.tracker{grid-template-columns:1fr;gap:4px}.tracker li{text-align:left;padding:2px 0 2px 34px}.tracker li::before{display:none}.tracker li::after{left:0;top:3px}}
 @media print{body.printing .wrap,body.printing canvas{display:none!important}#invoice-overlay{position:static;background:#fff;padding:0}.invoice{box-shadow:none;border-radius:0}.invoice .no-print{display:none}}
+
+#q{margin-bottom:14px}
+.found{margin-top:10px}.found .req-head{margin-bottom:4px}
+#found>button{margin-top:12px}

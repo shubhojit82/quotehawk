@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CRM - QuoteHawk</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/admin/admin.css"></head><body>
+<title>CRM - QuoteHawk</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#05070f"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/admin/admin.css"></head><body>
 <form id="login" class="card login"><h2>Team login</h2><p class="muted">QuoteHawk CRM</p><label for="em">Email (leave empty if you are the owner)</label><input id="em" type="email" autocomplete="username"><label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password"><p><button class="primary">Sign in</button></p><div class="error" id="lerr" role="alert"></div><p class="muted"><a href="/">← Back to the website</a></p></form>
 <form id="chg" class="card login hidden"><h2>Choose your password</h2><p class="muted">The password you were given is temporary. Pick your own (10 characters or more).</p><label for="cur">Temporary password</label><input id="cur" type="password" required autocomplete="current-password"><label for="np">New password</label><input id="np" type="password" required minlength="10" autocomplete="new-password"><p><button class="primary">Save and continue</button> <button type="button" id="chgout">Sign out</button></p><div class="error" id="cerr" role="alert"></div></form>
 <div id="shell" class="shell hidden">
-  <aside class="side"><a class="brand" href="/admin/">QUOTE<b>HAWK</b></a><span class="muted">CRM</span><nav id="nav" aria-label="CRM sections"></nav>
+  <aside class="side"><a class="brand" href="/admin/"><img src="/favicon.svg" alt="" width="24" height="24" style="vertical-align:-6px;margin-right:8px">QUOTE<b>HAWK</b></a><span class="muted">CRM</span><nav id="nav" aria-label="CRM sections"></nav>
     <div class="side-foot"><span class="muted" id="who"></span><button id="refresh">Refresh</button><button id="logout">Sign out</button></div></aside>
   <main class="main"><div class="error" id="aerr" role="alert"></div><div id="main"></div></main>
 </div>

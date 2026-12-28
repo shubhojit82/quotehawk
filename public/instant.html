@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QuoteHawk - Instant home service quotes</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/chrome.css"></head><body data-crumb="Get an estimate"><canvas id="scene" aria-hidden="true"></canvas><div id="qh-header"></div><div class="wrap">
+<title>QuoteHawk - Instant home service quotes</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#05070f"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/chrome.css"></head><body data-crumb="Get an estimate"><canvas id="scene" aria-hidden="true"></canvas><div id="qh-header"></div><div class="wrap">
 <main>
 <section class="hero">
   <div>
@@ -23,8 +23,8 @@
         <div class="grow"><label for="region">Region</label><select id="region"><option value="US">United States</option><option value="IN">India</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option></select></div>
       </div>
       <div class="row">
-        <div class="grow"><label for="phone">Phone</label><input id="phone" type="tel" maxlength="30" autocomplete="tel"></div>
-        <div class="grow"><label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email"></div>
+        <div class="grow"><label for="phone">Phone (optional: for text or WhatsApp updates)</label><input id="phone" type="tel" maxlength="30" autocomplete="tel"></div>
+        <div class="grow"><label for="email">Email (required: we confirm here)</label><input id="email" type="email" required maxlength="120" autocomplete="email"></div>
       </div>
       <p class="muted">We save your quote and contact details so we can follow up, even if you don't submit it.</p>
       <button class="primary" id="go">Generate quote</button>

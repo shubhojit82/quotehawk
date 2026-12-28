@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing - QuoteHawk for trade businesses</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#05070f"><meta name="description" content="QuoteHawk pricing for plumbers, electricians, AC and painting businesses: a monthly subscription, pay as you go, or your own branded copy for a one-time price."><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/chrome.css"><link rel="stylesheet" href="/pricing.css"></head><body data-crumb="Pricing"><canvas id="scene" aria-hidden="true"></canvas><div id="qh-header"></div><div class="wrap">
+<main>
+<section class="p-hero">
+  <h1>Pricing for <span class="glow">trade businesses</span></h1>
+  <p class="lead">Answer every enquiry with an itemised price, book the visit, and get paid. Use QuoteHawk hosted by us, pay only when you get requests, or own a copy in your brand.</p>
+  <div id="welcome" role="status"></div>
+</section>
+<div id="plans"><p class="muted">Loading plans…</p></div>
+<section class="p-why">
+  <h2>Which one is right for me?</h2>
+  <div class="p-three">
+    <div class="card"><h3>Monthly subscription</h3><p class="muted">You want it working tomorrow and never want to think about servers. We host it, keep it updated and back it up. Predictable cost, cancel any time. Best for most trade businesses.</p></div>
+    <div class="card"><h3>Pay as you go</h3><p class="muted">Your work is seasonal, or you want to try it with real customers first. No monthly fee: you pay a small amount only for each quote request a customer submits.</p></div>
+    <div class="card"><h3>Your brand, your servers</h3><p class="muted">You want it to look and run as your own product, on your own accounts, with no monthly fee to us. You pay once for us to set it up, and keep it.</p></div>
+  </div>
+</section>
+<section class="p-faq card">
+  <h2>Good to know</h2>
+  <details><summary>What does the free trial include?</summary><p class="muted">Every monthly plan starts with a 14 day free trial of everything in that plan. Nothing is charged before the trial ends, and you can cancel before then.</p></details>
+  <details><summary>Are text messages and phone calls included?</summary><p class="muted">The plans include the features. Text, WhatsApp and phone minutes are billed by your own Twilio account at their prices, and emails by your email provider (the free tier is enough to start), so you only pay for what you use and keep the account.</p></details>
+  <details><summary>What is the difference between hosted and your own copy?</summary><p class="muted">Hosted means we run it for you for a monthly fee. Your own copy is built for you in your brand and handed over to run on your accounts: you pay once, and you are responsible for the accounts it runs on (all have free tiers). A care plan covers updates and support.</p></details>
+  <details><summary>How do I pay?</summary><p class="muted">Monthly and yearly plans are paid by card through Stripe. Yearly plans cost ten months instead of twelve. One-time packages are agreed in writing first and invoiced after you accept.</p></details>
+  <details><summary>Can I change plan later?</summary><p class="muted">Yes. Move up or down any time, or from pay as you go to a plan when the work picks up. Your customers and jobs stay.</p></details>
+</section>
+<section class="card" id="start">
+  <h2>Get started</h2>
+  <form id="signup" novalidate>
+    <div class="p-form">
+      <div><label for="s-plan">Plan</label><select id="s-plan"></select></div>
+      <div id="s-int-box"><label for="s-int">Billing</label><select id="s-int"><option value="month">Monthly</option><option value="year">Yearly (2 months free)</option></select></div>
+      <div><label for="s-biz">Business name</label><input id="s-biz" required maxlength="120" autocomplete="organization"></div>
+      <div><label for="s-name">Your name</label><input id="s-name" required maxlength="80" autocomplete="name"></div>
+      <div><label for="s-email">Email</label><input id="s-email" type="email" required maxlength="120" autocomplete="email"></div>
+      <div><label for="s-phone">Phone (optional)</label><input id="s-phone" type="tel" maxlength="30" autocomplete="tel"></div>
+      <div><label for="s-country">Country (optional)</label><input id="s-country" maxlength="60" autocomplete="country-name"></div>
+    </div>
+    <label for="s-notes">Anything we should know? (optional)</label><textarea id="s-notes" rows="3" maxlength="1000"></textarea>
+    <input id="s-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <p class="row"><button class="primary" id="s-go">Continue</button><span class="muted" id="s-note"></span></p>
+    <div class="error" id="s-err" role="alert"></div>
+  </form>
+  <div id="s-done" class="hidden" role="status"></div>
+</section>
+</main></div><div id="qh-footer"></div><script src="/chrome.js"></script><script src="/common.js"></script><script src="/scene.js"></script><script src="/pricing.js"></script></body></html>

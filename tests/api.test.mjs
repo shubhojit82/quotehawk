@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handle } from '../lib/core.mjs';
-import { memoryStore, tursoStore, sqliteStore, storeFor } from '../lib/store.mjs';
+import { memoryStore, tursoStore, sqliteStore, storeFor, storageInfo } from '../lib/store.mjs';
 import { priceQuote, keywordDraft } from '../lib/pricing.mjs';
 import { draftItems } from '../lib/ai.mjs';
 import { sendSms } from '../lib/notify.mjs';
@@ -15,7 +15,7 @@ function app() {
     return { status: res.status, data: await res.json() };
   };
 }
-const person = { name: 'Asha', phone: '5551234567', job: 'Kitchen sink leak, replace the valve', region: 'US' };
+const person = { name: 'Asha', phone: '5551234567', email: 'asha@example.com', job: 'Kitchen sink leak, replace the valve', region: 'US' };
 const login = async (call) => ({ authorization: `Bearer ${(await call('admin/login', { body: { password: env.ADMIN_PASSWORD } })).data.token}` });
 
 test('prices come from code and tax is exact', () => {
@@ -79,7 +79,7 @@ test('AI answer is filtered to the catalog and failures fall back', async () => 
 
 test('website drafts become leads and submissions are queued', async () => {
   const call = app();
-  const body = { name: 'Sam', phone: '5550000000', job: 'Panel check', region: 'DE', items: [{ description: 'Inspection', qty: 2, unit: 50 }] };
+  const body = { name: 'Sam', phone: '5550000000', email: 'sam@example.com', job: 'Panel check', region: 'DE', items: [{ description: 'Inspection', qty: 2, unit: 50 }] };
   assert.equal((await call('intake', { body })).data.quote.total, 119);
   await call('intake', { body: { ...body, submit: true } });
   const recs = (await call('admin/records', { headers: await login(call) })).data;
@@ -104,7 +104,7 @@ test('review needs a finished job, consent and admin approval; referrals are tra
 
 test('callback requests and maintenance reminders reach the CRM', async () => {
   const call = app();
-  const cb = (await call('intake', { body: { name: 'Jo', phone: '5551110000', callback: true, items: [{ description: 'Callback request', qty: 1, unit: 0 }] } })).data;
+  const cb = (await call('intake', { body: { name: 'Jo', phone: '5551110000', email: 'jo@example.com', callback: true, items: [{ description: 'Callback request', qty: 1, unit: 0 }] } })).data;
   const admin = await login(call);
   assert.equal((await call('admin/records', { headers: admin })).data[0].next.action, 'Call the customer back');
   assert.equal((await call(`quotes/${cb.id}/remind`, { body: { token: cb.token } })).status, 409);
@@ -151,6 +151,83 @@ test('customer accounts see only their own requests, with tracker and invoice', 
   const claimed = (await call('account/claim', { headers: other, body: { id: (await call('quotes', { body: person })).data.id, token: 'nope' } }));
   assert.equal(claimed.status, 404);
   assert.ok(!JSON.stringify(list).includes('timeline'));
+});
+
+test('email is mandatory and the customer is acknowledged by email and by text or WhatsApp; day and time come from the calendar; addresses are suggested', async () => {
+  const sent = [];
+  const { call } = app3({ RESEND_API_KEY: 'rk', TWILIO_ACCOUNT_SID: 'AC1', TWILIO_AUTH_TOKEN: 't', TWILIO_WHATSAPP_FROM: '+14155238886' }, async (url, init) => {
+    if (String(url).includes('photon')) return new Response(JSON.stringify({ features: [{ properties: { housenumber: '12', street: 'Main Street', city: 'Brooklyn', state: 'New York', postcode: '11201', country: 'United States' } }, { properties: { name: 'Main Street Cafe', street: 'Main Street', city: 'Brooklyn' } }, { properties: { housenumber: '12', street: 'Main Street', city: 'Brooklyn', state: 'New York', postcode: '11201', country: 'United States' } }] }));
+    sent.push({ url: String(url), body: String(init.body) }); return new Response('{}', { status: 200 });
+  });
+  const { email, ...noEmail } = person;
+  assert.equal((await call('quotes', { body: noEmail })).status, 400);
+  assert.equal((await call('quotes', { body: { ...person, email: 'not-an-email' } })).status, 400);
+  assert.equal((await call('intake', { body: { name: 'Jo', phone: '5551110000', callback: true, items: [{ description: 'Callback request', qty: 1, unit: 0 }] } })).status, 400);
+
+  const { slots } = (await call('slots')).data;
+  assert.ok(slots.length > 0 && Object.keys(slots[0]).sort().join() === 'end,start');
+  const q = (await call('quotes', { body: person })).data;
+  sent.length = 0;
+  await call(`quotes/${q.id}/submit`, { body: { token: q.token, slot: slots[0].start, address: '12 Main Street, Brooklyn' } });
+  const mail = sent.find((m) => m.url.includes('resend')), text = sent.find((m) => m.url.includes('twilio'));
+  assert.ok(mail && JSON.parse(mail.body).to[0] === 'asha@example.com' && JSON.parse(mail.body).text.includes('Preferred time:') && JSON.parse(mail.body).text.includes('12 Main Street'));
+  const wa = new URLSearchParams(text.body);
+  assert.deepEqual([wa.get('To'), wa.get('From')], ['whatsapp:+15551234567', 'whatsapp:+14155238886']);
+  assert.ok(wa.get('Body').includes(q.id));
+  const admin = await adminOf(call);
+  const rec = (await call('admin/records', { headers: admin })).data.find((r) => r.id === q.id);
+  assert.deepEqual([rec.preferredSlot, rec.preferred.includes(' at ')], [slots[0].start, true]);
+
+  // a callback request is acknowledged too
+  sent.length = 0;
+  await call('intake', { body: { name: 'Jo', phone: '5551110000', email: 'jo@example.com', callback: true, items: [{ description: 'Callback request', qty: 1, unit: 0 }] } });
+  assert.ok(sent.some((m) => m.url.includes('resend') && m.body.includes('We will call you back')) && sent.some((m) => m.url.includes('twilio')));
+
+  // suggestions: de-duplicated, short queries return nothing, a broken provider returns nothing (typing by hand still works)
+  const found = (await call('places?q=12%20main%20street')).data.results;
+  assert.deepEqual(found, ['12 Main Street, Brooklyn, New York, 11201, United States', 'Main Street Cafe, Main Street, Brooklyn']);
+  assert.deepEqual((await call('places?q=12')).data.results, []);
+});
+
+test('a quote made as a guest is found after registering: matched on email and phone, or looked up by quote number', async () => {
+  const call = app2();
+  const guest = (await call('quotes', { body: person })).data; // no account yet
+  const other = (await call('quotes', { body: { ...person, name: 'Asha again', phone: '5559998888' } })).data; // same email, other phone
+  const reg = await call('account/register', { body: { name: 'Asha', email: 'ASHA@example.com', phone: '(555) 123-4567', password: 'longenough1' } });
+  assert.deepEqual([reg.status, reg.data.linked], [201, 1]);
+  const mine = { authorization: `Bearer ${reg.data.token}` };
+  assert.deepEqual((await call('account/requests', { headers: mine })).data.map((r) => r.id), [guest.id]);
+  // the other quote has a different phone: not linked automatically. Number + contact must match; nothing is linked until it is added
+  const find = (body, h = mine) => call('account/lookup', { headers: h, body });
+  assert.equal((await find({ id: other.id, phone: '5550000000' })).status, 404); // wrong phone
+  assert.equal((await find({ id: other.id, email: 'nobody@example.com' })).status, 404); // wrong email
+  assert.equal((await find({ id: other.id, email: 'asha@example.com', phone: '5550000000' })).status, 404); // one wrong detail spoils the match
+  assert.equal((await find({ id: 'QH-00000000', phone: '5559998888' })).status, 404);
+  assert.equal((await find({ id: other.id })).status, 400); // a number alone proves nothing
+  assert.equal((await find({ phone: '5559998888' })).status, 400); // without a number both email and phone are needed
+  assert.equal((await call('account/lookup', { body: { id: other.id, phone: '5559998888' } })).status, 401);
+  const preview = await find({ id: other.id.toLowerCase().replace('-', ' '), phone: '555-999-8888' }); // the phone alone is enough with the number
+  assert.deepEqual([preview.status, preview.data.matches.map((x) => [x.id, x.mine])], [200, [[other.id, false]]]);
+  assert.equal((await call('account/requests', { headers: mine })).data.length, 1); // previewing does not link
+  const byContact = await find({ email: 'Asha@Example.com', phone: '(555) 999-8888' }); // email + phone finds it without the number
+  assert.deepEqual(byContact.data.matches.map((x) => x.id), [other.id]);
+  assert.deepEqual((await find({ id: other.id, email: 'asha@example.com', phone: '5559998888', add: true })).data, { added: 1 });
+  assert.equal((await call('account/requests', { headers: mine })).data.length, 2);
+  assert.equal((await find({ id: other.id, phone: '5559998888' })).data.matches[0].mine, true);
+  // a quote made with other contact details can be added to the profile by its own number + contact
+  const elsewhere = (await call('quotes', { body: { ...person, email: 'office@acme.test', phone: '5557770000' } })).data;
+  assert.equal((await find({ id: elsewhere.id, email: 'office@acme.test' })).status, 200);
+  assert.deepEqual((await find({ id: elsewhere.id, email: 'office@acme.test', add: true })).data, { added: 1 });
+  assert.equal((await call('account/requests', { headers: mine })).data.length, 3);
+  // another account cannot take a request that is already linked
+  const rival = await call('account/register', { body: { name: 'Rival', email: 'rival@example.com', phone: '5551110000', password: 'longenough4' } });
+  assert.equal((await find({ id: elsewhere.id, email: 'office@acme.test' }, { authorization: `Bearer ${rival.data.token}` })).status, 409);
+  // a stranger with the same email but a different phone sees nothing, and an old account can sign in and adopt too
+  const stranger = await call('account/register', { body: { name: 'Eve', email: 'eve@example.com', phone: '5551234567', password: 'longenough3' } });
+  assert.equal(stranger.data.linked, 0);
+  // new guest quotes after registering join the account straight away
+  const later = (await call('quotes', { body: person })).data;
+  assert.ok((await call('account/requests', { headers: mine })).data.some((r) => r.id === later.id));
 });
 
 test('team assignment notifies the worker; email, SMS and calls are logged and sent through providers', async () => {
@@ -326,12 +403,71 @@ test('the phone agent books a visit from the calendar, updates the CRM, confirms
   assert.deepEqual([a.calls.byAgent[0].name, a.calls.byAgent[0].inbound, a.team[0].visits], ['Maya (voice agent)', 2, 1]);
 });
 
+test('the phone agent can hold a natural conversation with an AI model, only books real slots, falls back to fixed questions, and speaks with the shared TTS voice', async () => {
+  const seen = [], replies = [
+    { say: 'Oh no, a leaking sink. May I have your name?', job: 'kitchen sink leaking' },
+    { say: 'Thanks John. What is the address?', name: 'john smith' },
+    { say: 'Would Monday at nine or eleven suit you?', address: '12 Oak Street' },
+    { say: 'Lovely. What is your email?', slot: 99 }, // not a real opening: ignored
+    { say: 'Monday at nine then. And your email?', slot: 1 },
+    { say: 'I have john at example dot com. Is that right?', email: 'john@example.com' },
+    { say: 'Wonderful.', ready: true }
+  ];
+  const f = async (url, init) => {
+    const u = String(url);
+    if (u === 'https://tts.example/speech') { seen.push({ tts: JSON.parse(init.body), auth: init.headers.authorization }); return new Response(Buffer.from('mp3')); }
+    seen.push({ body: JSON.parse(init.body) });
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(replies.shift()) } }] }));
+  };
+  const { raw, call } = app3({ INBOUND_SECRET: 'inbound-secret', TRIAGE_API_URL: 'https://llm.example/v1/chat', TRIAGE_MODEL: 'm', TTS_API_KEY: 'tk', TTS_API_URL: 'https://tts.example/speech' }, f);
+  const admin = await adminOf(call);
+  await call('admin/team', { headers: admin, body: { name: 'Ana', role: 'worker', skills: 'plumbing', phone: '+15550001' } });
+  const step = async (said) => (await raw('voice/step?key=inbound-secret', { form: { CallSid: 'CA9', From: '+15551230000', SpeechResult: said } })).text();
+  const played = (xml) => decodeURIComponent(/text=([^&]+)&amp;sig/.exec(xml)[1]);
+
+  const hello = await (await raw('voice/incoming?key=inbound-secret', { form: { CallSid: 'CA9', From: '+15551230000' } })).text();
+  assert.match(played(hello), /This is Maya\. How can I help/);
+  assert.match(hello, /<Play>http:\/\/x\/api\/tts\?text=/);
+  assert.equal(played(await step('my kitchen sink is leaking')), 'Oh no, a leaking sink. May I have your name?');
+  await step('john smith'); await step('12 Oak Street');
+  await step('the first'); await step('nine');
+  const sys = seen.filter((c) => c.body).at(-1).body.messages;
+  assert.match(sys[0].content, /1\. Monday, September 10 at 9:00 AM/);
+  assert.deepEqual(sys.filter((m) => m.role === 'user').map((m) => m.content).slice(0, 2), ['my kitchen sink is leaking', 'john smith']);
+  await step('john at example dot com');
+  assert.equal((await call('admin/records', { headers: admin })).data.length, 0); // nothing booked until the caller agreed
+  assert.match(played(await step('yes that is right')), /booked for Monday, September 10 at 9:00 AM.*by email/);
+  const [rec] = (await call('admin/records', { headers: admin })).data;
+  assert.deepEqual([rec.source, rec.customer.name, rec.customer.email, rec.address, rec.visit.start], ['phone', 'John Smith', 'john@example.com', '12 Oak Street', `${MON}T09:00`]);
+  assert.ok(rec.messages.some((m) => m.channel === 'email') && rec.messages.some((m) => m.channel === 'call' && m.text.includes('Maya: Oh no')));
+
+  // the website asks for the same voice; a signed link (the phone) and a plain request both work
+  const sig = /sig=(\w+)/.exec(hello)[1];
+  const audio = await raw(`tts?text=${encodeURIComponent(played(hello))}&sig=${sig}`);
+  assert.deepEqual([audio.status, audio.headers.get('content-type')], [200, 'audio/mpeg']);
+  assert.deepEqual([seen.at(-1).tts.voice, seen.at(-1).auth], ['coral', 'Bearer tk']);
+  assert.equal((await raw('tts?text=Hello%20there')).status, 200);
+  assert.equal((await call('contact')).data.tts, true);
+  assert.equal((await app3().raw('tts?text=Hello')).status, 404);
+
+  // the phone agent can have its own model, separate from lead triage
+  const own = []; const mine = app3({ INBOUND_SECRET: 'inbound-secret', VOICE_API_URL: 'https://voice.example/chat', VOICE_API_KEY: 'vk', VOICE_MODEL: 'openai/gpt-oss-20b' }, async (url, init) => { own.push({ url: String(url), auth: init.headers.authorization, body: JSON.parse(init.body) }); return new Response(JSON.stringify({ choices: [{ message: { content: '{"say":"Hi there"}' } }] })); });
+  await mine.raw('voice/incoming?key=inbound-secret', { form: { CallSid: 'CC1', From: '+15550000001' } });
+  await mine.raw('voice/step?key=inbound-secret', { form: { CallSid: 'CC1', From: '+15550000001', SpeechResult: 'hello' } });
+  assert.deepEqual([own[0].url, own[0].auth, own[0].body.model, own[0].body.reasoning_effort], ['https://voice.example/chat', 'Bearer vk', 'openai/gpt-oss-20b', 'low']);
+
+  // the model is down: the caller is walked through the usual questions instead
+  const down = app3({ INBOUND_SECRET: 'inbound-secret', TRIAGE_API_URL: 'https://llm.example/v1/chat' }, async () => { throw new Error('no network'); });
+  await down.raw('voice/incoming?key=inbound-secret', { form: { CallSid: 'CB1', From: '+15550000000' } });
+  assert.match(await (await down.raw('voice/step?key=inbound-secret', { form: { CallSid: 'CB1', From: '+15550000000', SpeechResult: 'hello' } })).text(), /your name/);
+});
+
 test('lead triage: spam is parked and excluded from the numbers, hot leads are flagged, managers can overrule, AI adds a second opinion', async () => {
   const { call } = app3();
   const admin = await adminOf(call);
   const items = [{ description: 'Work', qty: 1, unit: 100 }];
   const spam = (await call('intake', { body: { name: 'SEO Bot', email: 'x@mailinator.com', job: 'Buy cheap backlinks and casino traffic http://spam.example', items, submit: true, website: 'bot' } })).data;
-  const hot = (await call('intake', { body: { name: 'Real Person', phone: '5551234567', job: 'Gas leak in the kitchen, smells strongly, emergency please come now', items, submit: true } })).data;
+  const hot = (await call('intake', { body: { name: 'Real Person', phone: '5551234567', email: 'real@example.com', job: 'Gas leak in the kitchen, smells strongly, emergency please come now', items, submit: true } })).data;
   let all = (await call('admin/records', { headers: admin })).data;
   const s = all.find((r) => r.id === spam.id), h = all.find((r) => r.id === hot.id);
   assert.deepEqual([s.spam, s.queue, s.status, s.triage.priority, s.messages.length], [true, 'exception', 'rejected', 'spam', 0]); // no confirmation to a spammer
@@ -349,7 +485,7 @@ test('lead triage: spam is parked and excluded from the numbers, hot leads are f
 test('lead triage can use an AI model (Perplexity or any OpenAI-compatible endpoint) and survives it failing', async () => {
   const seen = [];
   const model = (out, ok = true) => async (url, init) => { seen.push({ url: String(url), auth: init.headers.authorization, body: JSON.parse(init.body) }); return new Response(JSON.stringify({ choices: [{ message: { content: `Here: ${JSON.stringify(out)}` } }] }), { status: ok ? 200 : 500 }); };
-  const intake = { name: 'Dana', phone: '5551234567', job: 'Please paint my living room walls', items: [{ description: 'Paint', qty: 1, unit: 300 }], submit: true };
+  const intake = { name: 'Dana', phone: '5551234567', email: 'dana@example.com', job: 'Please paint my living room walls', items: [{ description: 'Paint', qty: 1, unit: 300 }], submit: true };
   const verdict = { spam: true, spam_confidence: 95, score: 10, urgency: 'flexible', summary: 'Looks like a competitor probing prices', reasons: ['asks for prices only'] };
 
   const flagged = app3({ PERPLEXITY_API_KEY: 'pk' }, model(verdict));
@@ -705,6 +841,80 @@ test('the CRM data lives in a SQL database: Turso over HTTPS, or a SQLite file l
   assert.ok(storeFor({ TURSO_DATABASE_URL: 'https://x', TURSO_AUTH_TOKEN: 't' }, () => assert.fail('blobs not needed')));
   assert.deepEqual(Object.keys(storeFor({}, () => ({ get() {}, setJSON() {}, delete() {}, list() {} }))), ['get', 'set', 'delete', 'list']);
 
+  // the owner can see which store is live, and is warned when the Turso settings are only half there
+  const st = (await call('admin/storage', { headers: admin })).data;
+  assert.deepEqual([st.requests, st.backend, st.warning], [1, 'Netlify Blobs', '']);
+  assert.equal((await call('admin/storage')).status, 401);
+  assert.equal(storageInfo({ TURSO_DATABASE_URL: 'libsql://x', TURSO_AUTH_TOKEN: 't' }).backend, 'Turso');
+  assert.match(storageInfo({ TURSO_DATABASE_URL: 'libsql://x' }).warning, /TURSO_AUTH_TOKEN/);
+  assert.match(storageInfo({ TURSO_DATABASE_URL: 'libsql://x', TURSO_AUTH_TOKEN: 't' }).warning, /^$/);
+
   let sqlite; try { sqlite = await sqliteStore(':memory:'); } catch { t.diagnostic('node:sqlite not available on this Node version'); }
   if (sqlite) await storeContract(sqlite);
+});
+
+test('pricing: plans are public; a business signs up, is acknowledged and the owner alerted; Stripe Checkout starts a trial; only the owner sees sign-ups', async () => {
+  const mails = [], store = memoryStore();
+  const f = async (url, init) => {
+    if (String(url).startsWith('https://api.stripe.com/')) {
+      const form = new URLSearchParams(String(init.body));
+      mails.push({ stripe: form, auth: init.headers.authorization });
+      return new Response(JSON.stringify({ id: 'cs_test_1', url: 'https://checkout.stripe.com/c/pay/cs_test_1' }), { status: 200 });
+    }
+    mails.push(JSON.parse(init.body)); return new Response('{}', { status: 200 });
+  };
+  const mk = (extra = {}) => async (path, { body, method, headers, ip = '2.2.2.2' } = {}) => {
+    const res = await handle(new Request(`http://x/api/${path}`, { method: method || (body ? 'POST' : 'GET'), headers, body: body && JSON.stringify(body) }), { store, env: { ...env, NOTIFY_EMAIL: 'owner@co.com', RESEND_API_KEY: 're_1', ...extra }, now: 1e12, ip, fetch: f });
+    return { status: res.status, data: await res.json() };
+  };
+  const plain = mk(), stripe = mk({ STRIPE_SECRET_KEY: 'sk_test_1' });
+  const lead = { plan: 'crew', business: 'Acme Plumbing', name: 'Dan Acme', email: 'dan@acme.test', phone: '5550001111', country: 'US' };
+
+  const plans = (await plain('plans')).data;
+  assert.deepEqual([plans.currency, plans.trialDays, plans.checkout, plans.plans.map((p) => p.id)], ['USD', 14, false, ['solo', 'crew', 'business', 'payg', 'brand', 'custom']]);
+  assert.ok(plans.plans.filter((p) => p.model === 'subscription').every((p) => p.year === p.month * 10)); // yearly = two months free
+  assert.ok(plans.plans.filter((p) => p.model === 'whitelabel').every((p) => p.oneTime > 0));
+
+  // validation: unknown plan, missing details, bad email, bots
+  assert.equal((await plain('business/signup', { body: { ...lead, plan: 'free-forever' } })).status, 400);
+  assert.equal((await plain('business/signup', { body: { ...lead, email: 'nope' } })).status, 400);
+  assert.equal((await plain('business/signup', { body: { ...lead, business: '' } })).status, 400);
+  assert.equal((await plain('business/signup', { body: { ...lead, website: 'http://spam' } })).status, 202); // hidden field: silently dropped
+  assert.equal((await store.list('biz/')).length, 0);
+
+  // without Stripe the request is recorded, the business is emailed, and the owner is alerted
+  const done = await plain('business/signup', { body: { ...lead, interval: 'year' } });
+  assert.deepEqual([done.status, done.data.checkoutUrl, done.data.status, /^BZ-[A-F0-9]{8}$/.test(done.data.id)], [201, '', 'new', true]);
+  assert.match(done.data.message, /14-day free trial/);
+  assert.deepEqual(mails.filter((m) => m.to).flatMap((m) => m.to).sort(), ['dan@acme.test', 'owner@co.com']);
+  const brand = (await plain('business/signup', { body: { ...lead, plan: 'brand', email: 'eve@acme.test' } })).data;
+  assert.match(brand.message, /fixed written price/);
+
+  // with Stripe, a subscription goes to Checkout with a trial and the right price; a one-time package does not
+  mails.length = 0;
+  const co = (await stripe('business/signup', { body: { ...lead, email: 'sam@acme.test', plan: 'solo', interval: 'year' } })).data;
+  assert.deepEqual([co.status, co.checkoutUrl], ['checkout', 'https://checkout.stripe.com/c/pay/cs_test_1']);
+  const s = mails.find((m) => m.stripe);
+  assert.deepEqual([s.auth, s.stripe.get('mode'), s.stripe.get('line_items[0][price_data][unit_amount]'), s.stripe.get('line_items[0][price_data][recurring][interval]'), s.stripe.get('subscription_data[trial_period_days]'), s.stripe.get('customer_email')], ['Bearer sk_test_1', 'subscription', '29000', 'year', '14', 'sam@acme.test']);
+  mails.length = 0;
+  assert.equal((await stripe('business/signup', { body: { ...lead, email: 'zed@acme.test', plan: 'custom' } })).data.checkoutUrl, '');
+  assert.equal(mails.some((m) => m.stripe), false);
+
+  // abuse is limited
+  for (let i = 0; i < 6; i++) await plain('business/signup', { body: lead, ip: '9.9.9.9' });
+  assert.equal((await plain('business/signup', { body: lead, ip: '9.9.9.9' })).status, 429);
+
+  // only the owner sees the sign-ups and can move them along
+  assert.equal((await plain('admin/business')).status, 401);
+  const owner = await (async () => ({ authorization: `Bearer ${(await plain('admin/login', { body: { password: env.ADMIN_PASSWORD } })).data.token}` }))();
+  const board = (await plain('admin/business', { headers: owner })).data;
+  assert.ok(board.summary.total >= 4 && board.summary.mrr === 0);
+  assert.equal((await plain(`admin/business/${done.data.id}`, { headers: owner, body: { status: 'active', note: 'Workspace ready' } })).data.status, 'active');
+  assert.equal((await plain(`admin/business/${done.data.id}`, { headers: owner, body: { status: 'bogus' } })).status, 400);
+  assert.deepEqual([(await plain('admin/business', { headers: owner })).data.summary.mrr], [66]); // crew yearly 790 / 12 = 65.8
+  const bare = mk({ RESEND_API_KEY: '' }); // no email provider, so the temporary password is shown to the owner
+  const al = (await bare('admin/users', { headers: owner, body: { name: 'Alice', email: 'alice@co.com', level: 'admin' } })).data;
+  const first = (await bare('admin/login', { ip: '3.3.3.3', body: { email: 'alice@co.com', password: al.tempPassword } })).data;
+  const pw = (await bare('admin/password', { headers: { authorization: `Bearer ${first.token}` }, body: { current: al.tempPassword, password: 'alice-own-password-1' } })).data;
+  assert.equal((await bare('admin/business', { headers: { authorization: `Bearer ${pw.token}` } })).status, 403); // admins manage users, not the owner's revenue
 });

@@ -7,7 +7,7 @@
   const RLABEL = { worker: 'Field Technician', manager: 'Manager', finance: 'Finance' }; // the stored role id stays 'worker'
   const REGIONS = [['US', 'United States'], ['IN', 'India'], ['GB', 'United Kingdom'], ['CA', 'Canada'], ['DE', 'Germany'], ['ES', 'Spain'], ['AU', 'Australia']];
   const usd = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0);
-  let token = sessionStorage.getItem('qh-admin'), me = null, usersData = null, newPass = null, dash = { week: false, more: false }, records = [], team = [], profiles = [], openPf = '', stats = null, view = 'dashboard', sel = null, search = '';
+  let token = sessionStorage.getItem('qh-admin'), me = null, usersData = null, bizData = null, newPass = null, dash = { week: false, more: false }, records = [], team = [], profiles = [], openPf = '', stats = null, view = 'dashboard', sel = null, search = '';
   let avail = null, clash = null, tryStart = null, sched = null, wl = null, callLog = null, cal = { range: 'week', date: '', who: '', day: '', book: '' };
   let report = { period: '30', from: '', to: '', stats: null };
   const call = (path, opts = {}) => api(`admin/${path}`, { ...opts, headers: { authorization: `Bearer ${token}` } });
@@ -40,6 +40,7 @@
   });
   const loadCalls = () => guard(async () => { callLog = await call('calls'); if (view === 'calls') draw(); });
   const LV = { superadmin: 'Owner', admin: 'Admin', manager: 'Assignment manager', agent: 'Customer service agent', finance: 'Finance', viewer: 'View only' };
+  const loadBiz = () => guard(async () => { bizData = await call('business'); bizData.storage = await call('storage'); if (view === 'business') draw(); });
   const loadUsers = () => guard(async () => { usersData = await call('users'); if (view === 'users') draw(); });
   const load = () => guard(async () => {
     me = await call('me');
@@ -54,6 +55,7 @@
     if (view === 'calendar' || view === 'dashboard') loadSched();
     if (view === 'calls') loadCalls();
     if (view === 'users') loadUsers();
+    if (view === 'business') loadBiz();
   });
   const go = (v, id = null) => {
     view = v; sel = id; search = ''; clash = null; avail = null; draw();
@@ -61,11 +63,12 @@
     if (v === 'calendar' || v === 'dashboard') loadSched();
     if (v === 'calls') loadCalls();
     if (v === 'users') loadUsers();
+    if (v === 'business') loadBiz();
     if (v === 'team') guard(async () => { profiles = await call('team/profiles'); if (view === 'team') draw(); });
   };
 
   // ---------- shared pieces ----------
-  const NAV = [['dashboard', 'Dashboard'], ['calendar', 'Calendar'], ['lead', 'Leads'], ['delivery', 'Delivery'], ['exception', 'Exceptions'], ['spam', 'Spam'], ['all', 'All requests'], ['inbox', 'Inbox'], ['calls', 'Calls'], ['customers', 'Customers'], ['new', 'New quote'], ['team', 'Team'], ['reports', 'Reports'], ['users', 'Users']];
+  const NAV = [['dashboard', 'Dashboard'], ['calendar', 'Calendar'], ['lead', 'Leads'], ['delivery', 'Delivery'], ['exception', 'Exceptions'], ['spam', 'Spam'], ['all', 'All requests'], ['inbox', 'Inbox'], ['calls', 'Calls'], ['customers', 'Customers'], ['new', 'New quote'], ['team', 'Team'], ['reports', 'Reports'], ['users', 'Users'], ['business', 'Business']];
   function drawNav() {
     const n = (q) => records.filter((r) => r.queue === q && !r.spam && !['lost', 'rejected', 'paid'].includes(r.status)).length;
     const counts = { lead: n('lead'), delivery: n('delivery'), exception: n('exception'), spam: records.filter((r) => r.spam).length, inbox: records.filter((r) => r.unread).length };
@@ -82,6 +85,7 @@
     const main = $('main');
     if (view === 'dashboard') main.innerHTML = dashboard();
     else if (view === 'users') main.innerHTML = usersView();
+    else if (view === 'business') main.innerHTML = businessView();
     else if (view === 'new') main.innerHTML = newQuote();
     else if (view === 'team') main.innerHTML = teamView();
     else if (view === 'calendar') main.innerHTML = calendarView();
@@ -427,6 +431,21 @@
     try { const r = await call(path, opts); if (r.tempPassword) newPass = { name: who, temp: r.tempPassword }; } finally { usersData = await call('users'); draw(); }
   });
 
+  // ---------- business sign-ups (owner only): who chose which plan, and what it is worth ----------
+  function businessView() {
+    if (!bizData) return '<h1>Business</h1><p class="muted">Loading…</p>';
+    const { summary: s, list, statuses } = bizData, usd = (n) => `$${Number(n).toLocaleString('en-US')}`;
+    const row = (b) => `<tr><td><b>${esc(b.business)}</b><br><small class="muted">${esc(b.name)} · ${esc(b.email)}${b.phone ? ` · ${esc(b.phone)}` : ''}${b.country ? ` · ${esc(b.country)}` : ''}</small>${b.notes ? `<br><small>${esc(b.notes)}</small>` : ''}</td>
+      <td>${esc(b.planName)}<br><small class="muted">${esc(b.price)}</small></td>
+      <td><select data-biz="${esc(b.id)}" aria-label="Status of ${esc(b.business)}">${statuses.map((x) => `<option ${x === b.status ? 'selected' : ''}>${x}</option>`).join('')}</select></td>
+      <td><small class="muted">${esc(stamp(b.createdAt))}<br>${esc(b.id)}</small></td>
+      <td><small class="muted">${b.history.slice(-3).map((h) => esc(h.text)).join('<br>')}</small></td></tr>`;
+    const st = bizData.storage, store = st ? `<div class="card"><h2>Where your data is stored</h2><p><b>${esc(st.backend)}</b> · ${st.requests} requests · ${st.customers} customer accounts · ${st.staff} staff users · ${st.businesses} business sign-ups</p>${st.warning ? `<div class="alert">${esc(st.warning)}</div>` : '<p class="muted">This is kept between deploys. If these numbers drop to zero after a deploy, the site has switched to a different store: check the TURSO_ settings in Netlify.</p>'}</div>` : '';
+    return `<h1>Business</h1><p class="muted">Businesses that asked for a plan on the pricing page. Move each one along as you set it up: new, trial, active (paying), cancelled or declined.</p>
+      <div class="kpis">${kpi('Sign-ups', s.total)}${kpi('Waiting or on trial', s.open, s.open ? 'warn' : '')}${kpi('Active', s.active, 'good')}${kpi('Monthly recurring', usd(s.mrr), 'good')}${kpi('One-time sold', usd(s.oneTime))}</div>
+      ${store}<div class="card"><h2>Sign-ups</h2>${list.length ? `<div class="ytab"><table><tr><th>Business</th><th>Plan</th><th>Status</th><th>Received</th><th>History</th></tr>${list.map(row).join('')}</table></div>` : '<p class="muted">None yet. Share the pricing page: /pricing</p>'}</div>`;
+  }
+
   // ---------- calls ----------
   function callsView() {
     if (!callLog) return '<h1>Calls</h1><p class="muted">Loading…</p>';
@@ -438,6 +457,7 @@
         <p class="muted">and the status callback to:</p><code>${esc(s.statusUrl)}?key=YOUR_INBOUND_SECRET</code>
         <p class="muted">Set INBOUND_SECRET on the server (or TWILIO_AUTH_TOKEN, which Twilio uses to sign its requests).</p></div>
       <div class="card"><h2>Connections</h2><p>SMS and outbound calls (Twilio) ${live(s.twilio)}</p><p>Email (Resend) ${live(s.email)}</p><p>Field calendars (Cal.com) ${live(s.cal)}</p>
+        <p>Natural phone conversation ${live(s.conversation, 'On', 'Fixed questions')}</p><p>One voice for Maya (website and phone) ${live(s.sharedVoice, 'On', 'Browser and Twilio voices')}</p>
         <p>Lead triage ${s.triage ? `<span class="tag ok">${esc(s.triage.provider)} · ${esc(s.triage.model)}</span>` : '<span class="tag">Rules only (free)</span>'}</p>
         <p class="muted">Simulated means the action is saved and logged in the CRM, but nothing is sent to anyone until the keys are added.</p></div></div>
       <div class="card"><h2>Call log</h2>${callLog.calls.length ? `<table><tr><th>When</th><th>Direction</th><th>Caller or number</th><th>Handled by</th><th>Outcome</th><th>Length</th><th></th></tr>${callLog.calls.map((c) => `<tr><td>${esc(new Date(c.at).toLocaleString())}</td><td>${c.dir === 'in' ? 'Inbound' : 'Outbound'}</td><td>${esc(c.name || (c.dir === 'in' ? c.from : c.to) || '')}</td><td>${esc(who(c))}</td><td>${esc(c.dir === 'out' ? `${c.purpose} · ${c.outcome}` : c.outcome.replace('_', ' '))}</td><td>${c.duration ? `${c.duration}s` : ''}</td><td>${c.recId && records.some((r) => r.id === c.recId) ? `<button data-go="${esc(c.recId)}">Open</button>` : ''}</td></tr>`).join('')}</table>` : '<p class="muted">No calls yet.</p>'}</div>`;
@@ -529,6 +549,7 @@
     if (e.target.id === 'stage') { const [q, status] = e.target.value.split(':'); update({ queue: q, status, notifyCustomer: $('notifyCust').checked }); }
     if (e.target.id === 'ch') { const c = e.target.value; $('subj').classList.toggle('hidden-f', c !== 'email'); $('agent').classList.toggle('hidden-f', c !== 'call'); $('cmsg').classList.toggle('hidden-f', c === 'call'); }
     if (e.target.id === 'photo-in') { const f = e.target.files[0], id = e.target.dataset.id; e.target.value = ''; if (f && id) guard(async () => { await call(`team/${id}/photo`, { body: { image: await shrink(f) } }); await reloadTeam(); draw(); }); return; }
+    if (e.target.dataset.biz) return guard(async () => { await call(`business/${e.target.dataset.biz}`, { body: { status: e.target.value } }); bizData = await call('business'); draw(); });
     if (e.target.dataset.lv) { const u = usersData.users.find((x) => x.id === e.target.dataset.lv); return userOp(`users/${u.id}`, { body: { level: e.target.value } }, u.name); }
     if (e.target.id === 'calwho') { cal.who = e.target.value; draw(); }
     if (e.target.id === 'rp') report.period = e.target.value;

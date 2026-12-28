@@ -17,7 +17,7 @@ async function openStore() {
 const { store, where } = await openStore();
 const env = { ...process.env, ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'local-admin-password' };
 const root = resolve('public');
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 const toml = readFileSync('netlify.toml', 'utf8');
 const rules = [...toml.matchAll(/for = "([^"]+)"[^[]*\[headers\.values\]\s*Content-Security-Policy = "([^"]+)"/g)];
 const cspFor = (p) => rules.find(([, r]) => (r.endsWith('*') ? p.startsWith(r.slice(0, -1)) : p === r))?.[2];
