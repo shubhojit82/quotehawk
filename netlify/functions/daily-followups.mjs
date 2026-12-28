@@ -1,11 +1,12 @@
 import { getStore } from '@netlify/blobs';
-import { allRecords, triageBacklog } from '../../lib/core.mjs';
+import { allRecords, triageBacklog, sendDueEmails } from '../../lib/core.mjs';
 import { storeFor } from '../../lib/store.mjs';
 
-// Every day at 13:00 UTC: score any leads that were not triaged yet, then send a digest of due follow-ups to NOTIFY_WEBHOOK_URL.
+// Every day at 13:00 UTC: score any leads that were not triaged yet, email customers what is due, then send a digest of due follow-ups to NOTIFY_WEBHOOK_URL.
 export default async () => {
   const store = storeFor(process.env, () => getStore({ name: 'quotehawk-crm', consistency: 'strong' }));
   await triageBacklog(store, process.env, fetch);
+  await sendDueEmails(store, process.env, fetch); // visit reminders, payment chasers, maintenance reminders, review requests, quote follow-ups
   const url = process.env.NOTIFY_WEBHOOK_URL;
   if (!url) return;
   const today = new Date().toISOString().slice(0, 10);

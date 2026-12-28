@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handle } from '../lib/core.mjs';
+import { handle, sendDueEmails } from '../lib/core.mjs';
 import { memoryStore, tursoStore, sqliteStore, storeFor, storageInfo } from '../lib/store.mjs';
 import { priceQuote, keywordDraft } from '../lib/pricing.mjs';
 import { draftItems } from '../lib/ai.mjs';
@@ -302,7 +302,7 @@ function app3(extraEnv = {}, fetchImpl) {
     body: form ? new URLSearchParams(form).toString() : body && JSON.stringify(body)
   }), { store, env: { ...crm, BUSINESS_TZ: 'UTC', ...extraEnv }, now, ip, fetch: fetchImpl });
   const call = async (p, o) => { const res = await raw(p, o); return { status: res.status, data: await res.json() }; };
-  return { raw, call };
+  return { raw, call, store };
 }
 const MON = '2001-09-10';
 
@@ -460,6 +460,73 @@ test('the phone agent can hold a natural conversation with an AI model, only boo
   const down = app3({ INBOUND_SECRET: 'inbound-secret', TRIAGE_API_URL: 'https://llm.example/v1/chat' }, async () => { throw new Error('no network'); });
   await down.raw('voice/incoming?key=inbound-secret', { form: { CallSid: 'CB1', From: '+15550000000' } });
   assert.match(await (await down.raw('voice/step?key=inbound-secret', { form: { CallSid: 'CB1', From: '+15550000000', SpeechResult: 'hello' } })).text(), /your name/);
+});
+
+test('email can go through Brevo (any recipient, one verified sender) instead of Resend', async () => {
+  const sent = [];
+  const brevo = app3({ BREVO_API_KEY: 'bk', MAIL_FROM: 'QuoteHawk <owner@example.com>', REPLY_TO: 'help@example.com' }, async (url, init) => { sent.push({ url: String(url), key: init.headers['api-key'], body: JSON.parse(init.body) }); return new Response('{"messageId":"1"}', { status: 201 }); });
+  const owner = await adminOf(brevo.call);
+  const made = await brevo.call('admin/users', { headers: owner, body: { name: 'Demo Judge', email: 'judge@other.org', level: 'viewer' } });
+  assert.deepEqual([made.status, made.data.notified, made.data.tempPassword], [201, 'sent', undefined]);
+  assert.deepEqual([sent[0].url, sent[0].key, sent[0].body.sender, sent[0].body.to, sent[0].body.replyTo], ['https://api.brevo.com/v3/smtp/email', 'bk', { name: 'QuoteHawk', email: 'owner@example.com' }, [{ email: 'judge@other.org' }], { email: 'help@example.com' }]);
+  assert.match(sent[0].body.htmlContent, /temporary password/);
+  // without a verified sender the password is handed to the admin instead
+  const bare = app3({ BREVO_API_KEY: 'bk' }, async () => new Response('{}', { status: 201 }));
+  const r = (await bare.call('admin/users', { headers: await adminOf(bare.call), body: { name: 'B', email: 'b@other.org', level: 'viewer' } })).data;
+  assert.deepEqual([r.notified, typeof r.tempPassword], ['failed', 'string']);
+});
+
+test('customers are emailed automatically at every step, including time-based ones sent by the daily job', async () => {
+  const sent = [], day = 86400000, f = async (url, init) => { if (String(url).includes('resend')) sent.push(JSON.parse(init.body)); return new Response('{}', { status: 200 }); };
+  const { call, store } = app3({ RESEND_API_KEY: 'rk' }, f), env = { ...crm, BUSINESS_TZ: 'UTC', RESEND_API_KEY: 'rk' };
+  const admin = await adminOf(call), at = (n) => 1e12 + n * day;
+  const subjectTo = (to) => sent.filter((m) => m.to[0] === to).map((m) => m.subject.replace(/ \[QH-[A-F0-9]+\]$/, ''));
+  await call('admin/team', { headers: admin, body: { name: 'Ana', role: 'worker', skills: 'plumbing', phone: '+15550001' } });
+  const { slots } = (await call('slots')).data;
+  const make = async (email, submit = true) => { const q = (await call('quotes', { body: { ...person, email } })).data; if (submit) await call(`quotes/${q.id}/submit`, { body: { token: q.token, slot: slots[0].start, address: '1 Main Street' } }); return q; };
+  const edit = (id, body) => call(`admin/records/${id}`, { headers: admin, body });
+
+  // a new account is welcomed
+  await call('account/register', { body: { name: 'Wendy Wu', email: 'wendy@example.com', password: 'a-long-password-1' } });
+  assert.deepEqual(subjectTo('wendy@example.com'), ['Welcome to QuoteHawk']);
+
+  // a quote left unsent for a day is followed up, once
+  const g = await make('g@example.com', false);
+  assert.deepEqual([(await sendDueEmails(store, env, f, at(0))).quote, (await sendDueEmails(store, env, f, at(1.5))).quote, (await sendDueEmails(store, env, f, at(2))).quote], [0, 1, 0]);
+  assert.equal(subjectTo('g@example.com').at(-1), 'Your quote is waiting');
+
+  // confirmed, visit booked, visit cancelled
+  const a = await make('a@example.com');
+  await edit(a.id, { queue: 'delivery', status: 'confirmed' });
+  await edit(a.id, { visit: { start: `${MON}T09:00` } });
+  await edit(a.id, { visit: null });
+  assert.deepEqual(subjectTo('a@example.com'), ['We received your request', 'Your request is confirmed', 'Your visit is booked', 'Your visit was cancelled']);
+
+  // the day before a visit: a reminder, once
+  const b = await make('b@example.com');
+  await edit(b.id, { visit: { start: `${MON}T11:00` } });
+  assert.deepEqual((await sendDueEmails(store, env, f, at(0))).visit, 1);
+  assert.deepEqual((await sendDueEmails(store, env, f, at(0))).visit, 0);
+  assert.equal(subjectTo('b@example.com').at(-1), 'Reminder: your visit');
+
+  // an unpaid invoice: chased weekly, three times at most
+  const c = await make('c@example.com');
+  await edit(c.id, { queue: 'delivery', status: 'invoiced' });
+  const chased = async (n) => (await sendDueEmails(store, env, f, at(n))).payment;
+  assert.deepEqual([await chased(3), await chased(8), await chased(9), await chased(16), await chased(24), await chased(40)], [0, 1, 0, 1, 1, 0]);
+
+  // paid: a review request the next day, once
+  const d = await make('d@example.com');
+  await edit(d.id, { queue: 'delivery', status: 'paid' });
+  assert.deepEqual([(await sendDueEmails(store, env, f, at(0))).review, (await sendDueEmails(store, env, f, at(2))).review, (await sendDueEmails(store, env, f, at(3))).review], [0, 1, 0]);
+
+  // a maintenance reminder the customer asked for after a finished job
+  const e = await make('e@example.com');
+  await edit(e.id, { queue: 'delivery', status: 'completed' });
+  await call(`quotes/${e.id}/remind`, { body: { token: e.token } });
+  assert.deepEqual([(await sendDueEmails(store, env, f, at(100))).maintenance, (await sendDueEmails(store, env, f, at(200))).maintenance, (await sendDueEmails(store, env, f, at(201))).maintenance], [0, 1, 0]);
+  assert.equal(subjectTo('e@example.com').at(-1), 'Time for your maintenance check');
+  assert.deepEqual(await sendDueEmails(store, env, f, at(401)), { visit: 0, payment: 0, maintenance: 0, review: 0, quote: 0 });
 });
 
 test('lead triage: spam is parked and excluded from the numbers, hot leads are flagged, managers can overrule, AI adds a second opinion', async () => {

@@ -29,10 +29,20 @@ Some mail providers file `onboarding@resend.dev` mail in Junk the first time. Ch
 | Visit booked, stage changes (scheduled, in progress, completed, invoiced, paid) | Customer | `RESEND_API_KEY` |
 | Visit booked or technician reassigned | Customer: "Your visit is booked" / "Your technician", with the technician's photo | `RESEND_API_KEY` |
 | Job assigned, visit booked, changed or cancelled | Technician (email and SMS) | team member has an email |
+| Request confirmed; visit cancelled | Customer | an email service |
+| Customer creates an account | Customer: "Welcome to QuoteHawk" | an email service |
+| Phone call ends in a booking or a callback | Customer: confirmation or "We will call you back" (when the agent got an email) | an email service |
+| **Day before or day of a visit** | Customer: "Reminder: your visit" (sent by the daily job) | an email service |
+| **Invoice unpaid for 7 days** | Customer: payment reminder, weekly, up to 3 times | same |
+| **Paid, a day later** | Customer: "How did we do?" with the review link | same |
+| **Maintenance reminder date reached** | Customer: "Time for your maintenance check" | same |
+| **Quote left unsent for a day** | Customer: "Your quote is waiting" (once, within 14 days) | same |
 | Owner types a message in the CRM and picks Email | Customer | `RESEND_API_KEY` |
 | CRM user invited, access changed, password reset | That user | `RESEND_API_KEY` |
 | **Customer replies to any email** | The CRM thread, plus a "Customer replied" alert to the owner | `REPLY_TO`, `INBOUND_SECRET`, webhook (part 3) |
 | **Technician replies** | The CRM thread, **staff only** (never shown to the customer) | same as above |
+
+The time-based emails run once a day at 13:00 UTC from the scheduled function `netlify/functions/daily-followups.mjs`; each is sent once (the payment reminder weekly) and noted in the request's timeline. Links in them use `PUBLIC_URL` (default `https://quotehawk.netlify.app`, or Netlify's `URL`). Where this guide says `RESEND_API_KEY`, `BREVO_API_KEY` works the same (section 1b).
 
 All emails use the branded layout in `lib/email-template.mjs` and also carry a plain-text copy.
 
@@ -46,6 +56,19 @@ All emails use the branded layout in `lib/email-template.mjs` and also carry a p
 4. Redeploy (Deploys → Trigger deploy).
 
 **Important limit.** Until you verify a domain, the default sender `onboarding@resend.dev` can only deliver to the address you signed up to Resend with. Mail to customers and other staff is refused and the CRM logs it as `failed`. That is enough to test owner alerts. To email customers you need part 2.
+
+## 1b. Send to anyone for free, with no domain (Brevo)
+
+Resend's free sandbox only delivers to the email you registered with, so a new CRM user, a customer or a judge with another address never gets the mail. Brevo's free plan (300 emails a day) sends to anyone from one address you verify, with no domain.
+
+1. Sign up at https://www.brevo.com (free, no card).
+2. Open https://app.brevo.com/senders/list (Senders, Domains & Dedicated IPs, **Senders**), click **Add a sender**, enter a name and your email (a Gmail address is best, iCloud mail often lands in spam), and confirm the code Brevo emails you.
+3. Open https://app.brevo.com/settings/keys/api (SMTP & API, **API Keys**), click **Generate a new API key**, copy it (starts with `xkeysib-`).
+4. In Netlify add, with all scopes ticked including Functions:
+   - `BREVO_API_KEY` = the key (Secret)
+   - `MAIL_FROM` = `QuoteHawk <the-verified-sender@gmail.com>` (must be exactly the address you verified)
+5. Redeploy (GitHub Actions, **Run workflow**). While `BREVO_API_KEY` is set it is used instead of Resend for every email. Keep `RESEND_API_KEY` if you use Resend's inbound webhook for replies.
+6. Check: in the CRM add a user with an address that is not yours. They get the email; if not, the box shows the temporary password and Brevo's **Logs** (Transactional, Logs) shows why.
 
 ## 2. Send to everyone (verify a domain you own)
 
